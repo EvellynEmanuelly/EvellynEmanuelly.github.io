@@ -42,7 +42,7 @@
     --max:1180px;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;overflow-x:clip}
+  html{scroll-behavior:smooth;overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{
     margin:0;background:var(--bg);color:var(--text);
     font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -51,7 +51,13 @@
   }
   ::selection{background:var(--violet);color:#fff}
   a{color:inherit}
-  img{max-width:100%;height:auto;display:block}
+  img,svg{max-width:100%}
+  img{height:auto;display:block}
+  /* filhos de grade podem encolher abaixo do conteúdo: nada força
+     a página a passar da largura da tela */
+  .stats>*,.about>*,.focus>*,.edu-grid>*,.exp-grid>*,.projects>*,
+  .skills>*,.ai-grid>*,.contact-cta>*{min-width:0}
+  .chips li,.ai-tools li,.job li,.tags li{max-width:100%}
   button{font:inherit;min-height:44px;cursor:pointer}
   :focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px;border-radius:4px}
   .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
@@ -139,7 +145,8 @@
     .menu-toggle{width:44px;height:44px}
   }
 
-  .btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;
+  .btn{display:inline-flex;align-items:center;justify-content:center;max-width:100%;
+    text-align:center;gap:10px;text-decoration:none;font-weight:600;
     font-size:.86rem;letter-spacing:.12em;text-transform:uppercase;
     padding:14px 26px;min-height:50px;border:1px solid transparent;
     clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
@@ -175,6 +182,9 @@
     pointer-events:none}
   .hero-inner{position:relative;z-index:2;
     padding:68px 24px 72px clamp(26px,4.5vw,68px);width:56%}
+  /* subtítulo em itens que quebram de linha entre si (o pontinho
+     acompanha o item anterior): nunca passa da largura da tela */
+  .role{display:flex;flex-wrap:wrap;column-gap:5px;row-gap:2px}
   .role .seg{white-space:nowrap}
   .hello{font-size:.86rem;letter-spacing:.44em;text-transform:uppercase;color:#f0eaff;margin:0}
   .hello .sp{color:var(--gold-soft)}
@@ -184,7 +194,7 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 0 30px rgba(167,139,250,.35))}
   .role{font-size:clamp(.9rem,2vw,1.05rem);letter-spacing:.27em;line-height:1.9;text-transform:uppercase;color:#f0eaff;margin:0}
-  .role .sep{color:var(--gold);margin:0 5px}
+  .role .sep{color:var(--gold);margin:0 0 0 5px}
   .lead{color:var(--text);font-size:1.14rem;font-weight:500;max-width:28rem;margin:20px 0 0}
   .lead-sub{color:var(--muted);font-size:1.02rem;max-width:28rem;margin:12px 0 0}
   .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
@@ -695,8 +705,8 @@
   html:not([data-theme="kda"]) .role{
     font-style:italic;font-weight:300;text-transform:none;
     font-size:clamp(1.35rem,2.6vw,1.9rem);letter-spacing:.01em;
-    line-height:1.5;color:var(--cream)}
-  html:not([data-theme="kda"]) .role .sep{color:var(--cream-faint);margin:0 8px}
+    line-height:1.5;color:var(--cream);column-gap:8px}
+  html:not([data-theme="kda"]) .role .sep{color:var(--cream-faint);margin:0 0 0 8px}
   html:not([data-theme="kda"]) .lead{
     color:var(--cream);font-weight:300;font-size:1.12rem;
     max-width:32rem;margin-top:34px}
@@ -1066,6 +1076,188 @@
     .nav-links a,.mobile-nav a{transition:none}
     main.theme-anim{animation:none}
   }
+
+  /* ============================================================
+     REVISÃO MOBILE (tablet e celular, os dois temas)
+     Nada passa da largura da tela, títulos cabem, botões em
+     largura total e espaçamentos enxutos e consistentes.
+     O desktop não muda.
+     ============================================================ */
+  @media (max-width:1020px){
+    html:not([data-theme="kda"]) section.wrap{padding:72px var(--pad-x) 88px}
+  }
+  @media (max-width:900px){
+    /* menu aberto sobrepõe a página, sem empurrar o conteúdo */
+    .mobile-nav.open{position:absolute;top:100%;left:0;right:0;z-index:60;
+      max-height:calc(100dvh - 69px);overflow-y:auto;
+      box-shadow:0 24px 44px rgba(0,0,0,.5)}
+    /* cards K/DA em uma coluna: texto com respiro, chibi ao lado */
+    .projects{grid-template-columns:1fr}
+    html:not([data-theme="kda"]) .projects{grid-template-columns:1fr 1fr}
+    .contact-cta{grid-template-columns:minmax(0,440px)}
+    .hero-art{height:420px}
+    html:not([data-theme="kda"]) .hero-inner{padding-top:84px}
+    html:not([data-theme="kda"]) .hero-art{margin:36px auto 64px}
+  }
+  @media (max-width:720px){
+    /* ---------- base / K/DA ---------- */
+    section{padding-top:46px}
+    .sec-head{margin-bottom:20px}
+    h2{font-size:clamp(1.35rem,6.4vw,1.6rem);letter-spacing:.12em}
+    .sec-sub{margin:-6px 0 22px}
+
+    .hero{margin:12px 10px 0}
+    .hero-inner{padding:30px 22px 6px}
+    .hello{font-size:.8rem;letter-spacing:.34em}
+    h1{font-size:clamp(2.55rem,12.8vw,3.3rem);margin:12px 0 10px}
+    .role{font-size:.76rem;letter-spacing:.16em;line-height:1.7}
+    .lead{font-size:1.06rem;margin-top:16px}
+    .lead-sub{font-size:.98rem;margin-top:10px}
+    .hero-cta{margin-top:26px;gap:12px;flex-direction:column;align-items:stretch}
+    .hero-cta .btn{width:100%;padding:14px 18px;font-size:.82rem;letter-spacing:.1em}
+    .hero-art{height:340px;margin-top:10px}
+
+    .stats{grid-template-columns:1fr 1fr;margin-top:12px}
+    .stat{padding:16px 14px;gap:10px}
+    .stat:last-child{grid-column:1/-1}
+    .stat b{font-size:.95rem}
+    .stat span{font-size:.82rem}
+
+    .about .photo{height:260px}
+    .about .text{padding:26px 22px}
+    .focus{gap:12px;margin-top:12px}
+    .focus-item{padding:18px}
+    .edu-card{padding:24px 22px}
+    .edu-exp{padding:20px 22px}
+    .timeline{padding-left:30px}
+    .job{padding-bottom:28px}
+    .job h3{font-size:1.22rem}
+    .exp-side blockquote{padding:20px 22px 0}
+    .exp-side cite{padding-bottom:20px}
+
+    .filters{gap:8px;margin-bottom:18px}
+    .filter{padding:10px 14px;font-size:.78rem;letter-spacing:.06em}
+    /* card empilhado: texto em largura total, chibi centrada embaixo */
+    .card,.card.wide{grid-template-columns:1fr}
+    .card-body{padding:24px 22px 6px}
+    .card-top{gap:12px;margin-bottom:10px;flex-wrap:wrap}
+    .card-num{flex:none}
+    .card-cat{white-space:nowrap;font-size:.68rem;letter-spacing:.12em;padding:5px 10px}
+    .card h3{font-size:1.28rem}
+    .card-chibi{padding:6px 0 20px}
+    .card-chibi img,.card.wide .card-chibi img{width:124px}
+
+    .skills{gap:12px}
+    .skill-group{padding:22px}
+    .ai-panel{padding:26px 20px;margin-top:12px}
+    .ai-tools li{padding:10px 14px;font-size:.95rem}
+
+    .contact{margin:64px 0 72px}
+    .contact-body{padding:54px 20px 46px}
+    .contact h2{font-size:clamp(1.8rem,8vw,2.2rem)}
+    .contact p{margin-top:18px}
+    .contact-cta{grid-template-columns:1fr;margin-top:30px;gap:12px}
+    .contact-cta .btn{padding:14px;font-size:.82rem;letter-spacing:.1em}
+    .contact-cta .btn-mail{font-size:.9rem}
+    .contact-chibi{width:168px;margin-top:30px}
+    .foot-inner{padding:30px 18px 28px}
+
+    /* ---------- formal ---------- */
+    html:not([data-theme="kda"]) body{line-height:1.75}
+    html:not([data-theme="kda"]) section.wrap{padding:52px 20px 64px}
+    html:not([data-theme="kda"]) section.wrap::after{top:68px;right:20px}
+    html:not([data-theme="kda"]) .sec-head{margin-bottom:32px}
+    html:not([data-theme="kda"]) .sec-head .rule{margin-bottom:32px}
+    html:not([data-theme="kda"]) h2{font-size:clamp(2.05rem,9.5vw,2.6rem)}
+    html:not([data-theme="kda"]) .sec-sub{font-size:1.05rem;margin:-8px 0 28px}
+
+    html:not([data-theme="kda"]) .hero::before{left:20px;right:20px;top:24px}
+    html:not([data-theme="kda"]) .hero::after{right:20px;top:38px}
+    html:not([data-theme="kda"]) .hero-inner{padding:72px 20px 4px}
+    html:not([data-theme="kda"]) .hello{font-size:1.05rem}
+    html:not([data-theme="kda"]) h1{
+      font-size:clamp(3.55rem,16.5vw,4.7rem);margin:10px 0 14px}
+    html:not([data-theme="kda"]) .role{
+      font-size:clamp(1.12rem,5.4vw,1.35rem);line-height:1.45}
+    html:not([data-theme="kda"]) .lead{font-size:1.06rem;margin-top:24px}
+    html:not([data-theme="kda"]) .lead-sub{font-size:.99rem}
+    html:not([data-theme="kda"]) .hero-cta{margin-top:30px}
+    html:not([data-theme="kda"]) .hero-art{
+      width:min(64vw,300px);margin:36px auto 56px;padding:10px}
+
+    html:not([data-theme="kda"]) main>div.wrap{
+      padding-left:20px;padding-right:20px}
+    html:not([data-theme="kda"]) .stats{
+      grid-template-columns:1fr 1fr;column-gap:20px;padding-bottom:52px}
+    html:not([data-theme="kda"]) .stat{padding:18px 0 2px}
+    html:not([data-theme="kda"]) .stat:first-child{padding-left:0}
+    html:not([data-theme="kda"]) .stat b{font-size:1.12rem}
+
+    html:not([data-theme="kda"]) .about .text{padding:30px 22px}
+    html:not([data-theme="kda"]) .about h3{font-size:1.8rem}
+    html:not([data-theme="kda"]) .about p{line-height:1.8}
+    html:not([data-theme="kda"]) .focus-item{padding:24px 22px}
+    html:not([data-theme="kda"]) .edu-card{padding:28px 22px 30px}
+    html:not([data-theme="kda"]) .edu-card h3{font-size:1.8rem}
+    html:not([data-theme="kda"]) .edu-card p{line-height:1.8}
+    html:not([data-theme="kda"]) .edu-exp{padding:24px 22px}
+    html:not([data-theme="kda"]) .exp-intro{margin:-6px 0 32px}
+    html:not([data-theme="kda"]) .exp-intro .traj{font-size:1.55rem}
+    html:not([data-theme="kda"]) .job h3{font-size:1.6rem}
+    html:not([data-theme="kda"]) .job p{line-height:1.8}
+    html:not([data-theme="kda"]) .exp-side blockquote{
+      font-size:1.35rem;padding:32px 24px 0}
+    html:not([data-theme="kda"]) .exp-side cite{padding-bottom:32px}
+
+    html:not([data-theme="kda"]) .filters{margin-bottom:28px}
+    html:not([data-theme="kda"]) .filter{padding:10px 16px;letter-spacing:.1em}
+    html:not([data-theme="kda"]) .projects{grid-template-columns:1fr}
+    html:not([data-theme="kda"]) .card-body{padding:28px 22px 26px}
+    html:not([data-theme="kda"]) .card h3{font-size:1.5rem}
+    html:not([data-theme="kda"]) .card p{line-height:1.75}
+    html:not([data-theme="kda"]) .skill-group{padding:28px 22px 30px}
+    html:not([data-theme="kda"]) .ai-panel{padding:32px 22px}
+    html:not([data-theme="kda"]) .ai-panel h3{font-size:1.8rem}
+
+    html:not([data-theme="kda"]) .contact-body{padding:64px 2px 60px}
+    html:not([data-theme="kda"]) .contact-body::before{margin-bottom:30px}
+    html:not([data-theme="kda"]) .contact h2{
+      font-size:clamp(2.25rem,10.5vw,2.8rem)}
+    html:not([data-theme="kda"]) .contact p{font-size:1.05rem;margin-top:22px}
+    html:not([data-theme="kda"]) .contact-cta{margin-top:36px}
+    html:not([data-theme="kda"]) .foot-inner{padding:36px 20px 32px}
+  }
+  @media (max-width:480px){
+    .hero-art{height:320px}
+    .stat{padding:14px 12px}
+    .stat .gem{width:12px;height:12px}
+    .card-chibi img,.card.wide .card-chibi img{width:116px}
+    .contact-chibi{width:156px}
+    html:not([data-theme="kda"]) .hero-art{width:min(68vw,280px)}
+    html:not([data-theme="kda"]) .stats{column-gap:16px}
+  }
+  @media (max-width:380px){
+    .nav{gap:6px}
+    .brand{gap:7px}
+    .brand svg{width:20px;height:27px}
+    .brand .name{font-size:.8rem;letter-spacing:.13em}
+    html:not([data-theme="kda"]) .brand .name{font-size:1.32rem;letter-spacing:.01em}
+    .theme-toggle{padding:8px 10px;font-size:.7rem;letter-spacing:.04em;gap:6px}
+    html:not([data-theme="kda"]) .theme-toggle{padding:8px 9px}
+    .menu-toggle{width:44px;height:44px}
+    h2{letter-spacing:.1em}
+    .hero-inner{padding:28px 18px 6px}
+    .filter{padding:9px 12px;font-size:.74rem}
+    .chips li{padding:7px 11px;font-size:.87rem}
+    .contact-cta .btn-mail{font-size:.84rem}
+    html:not([data-theme="kda"]) .hero-inner{padding:68px 18px 4px}
+    html:not([data-theme="kda"]) .hero::before{left:18px;right:18px}
+    html:not([data-theme="kda"]) .hero::after{right:18px}
+    html:not([data-theme="kda"]) section.wrap{padding:48px 18px 58px}
+    html:not([data-theme="kda"]) section.wrap::after{right:18px}
+    html:not([data-theme="kda"]) main>div.wrap{
+      padding-left:18px;padding-right:18px}
+  }
 </style>
 </head>
 <body>
@@ -1127,7 +1319,7 @@
     <div class="hero-inner">
       <p class="hello"><span class="sp">✦</span>&nbsp; Olá, eu sou &nbsp;<span class="sp">✦</span></p>
       <h1>EVELLYN</h1>
-      <p class="role"><span class="seg">Tecnologia</span><span class="sep">•</span><span class="seg">Dados</span><span class="sep">•</span><span class="seg">Gestão de Projetos</span></p>
+      <p class="role"><span class="seg">Tecnologia<span class="sep" aria-hidden="true">•</span></span><span class="seg">Dados<span class="sep" aria-hidden="true">•</span></span><span class="seg">Gestão de Projetos</span></p>
       <p class="lead">Conectando tecnologia, dados e gestão para desenvolver soluções e melhorar processos.</p>
       <p class="lead-sub">Profissional de TI no Hospital Mestre Vitalino, formanda em Ciência da Computação, com experiência em sistemas, análise de informações, projetos e processos.</p>
       <div class="hero-cta">
