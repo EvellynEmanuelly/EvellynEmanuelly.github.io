@@ -1421,11 +1421,13 @@
     padding:72px var(--align-x) 72px;scroll-margin-top:72px}
   html:not([data-theme="kda"]) section.wrap::after{content:none}
 
-  /* destaques: grade de 5 quadrados separados por fio, como o roxo */
+  /* destaques: grade de 5 quadrados separados por fio, como o roxo;
+     faixa equilibrada no meio da área preta (respiro parecido acima
+     e abaixo, sem faixa preta vazia alta antes da seção bege) */
   html:not([data-theme="kda"]) .stats{
-    margin-top:16px;border:1px solid var(--ln-dark);
+    margin-top:24px;border:1px solid var(--ln-dark);
     background:rgba(243,236,221,.34);gap:1px;padding:0}
-  html:not([data-theme="kda"]) main>div.wrap:has(>.stats){padding-bottom:64px}
+  html:not([data-theme="kda"]) main>div.wrap:has(>.stats){padding-bottom:32px}
   html:not([data-theme="kda"]) .stat{
     background:#1c1915;padding:18px;border-left:none;align-items:center}
   html:not([data-theme="kda"]) .stat:first-child{padding-left:18px}
@@ -1610,9 +1612,9 @@
     html:not([data-theme="kda"]) .hero-art{
       width:min(68vw,300px);height:auto;margin:24px auto 40px;padding:10px}
     html:not([data-theme="kda"]) main>div.wrap{padding-left:16px;padding-right:16px}
-    html:not([data-theme="kda"]) main>div.wrap:has(>.stats){padding-bottom:48px}
+    html:not([data-theme="kda"]) main>div.wrap:has(>.stats){padding-bottom:28px}
     html:not([data-theme="kda"]) .stats{
-      grid-template-columns:1fr 1fr;margin-top:12px;padding:0;column-gap:1px}
+      grid-template-columns:1fr 1fr;margin-top:16px;padding:0;column-gap:1px}
     html:not([data-theme="kda"]) .stat{padding:16px 14px}
     html:not([data-theme="kda"]) .stat:first-child{padding-left:14px}
     html:not([data-theme="kda"]) .stat b{font-size:1.02rem}
