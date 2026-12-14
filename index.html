@@ -1351,6 +1351,312 @@
     html[data-theme="kda"] .sec-head h2{flex:1 1 0;min-width:0}
     html[data-theme="kda"] .sec-head .rule{flex:1 1 100%}
   }
+
+  /* ============================================================
+     TESTE CORRIGIDO — QUADRADOS DO FORMAL NO FORMATO DO ROXO
+     Só a estrutura dos quadrados (painéis, cards, grades, gaps,
+     bordas e respiros) segue o tema roxo. Cores e fontes são as
+     do formal, e as imagens são exatamente as do original:
+     a foto circular com anel creme no hero formal; a arte Lyvia
+     e as chibis só no tema roxo (nada de imagem temática, máscara
+     ou recorte novo no formal). Painéis opacos: nenhum fundo
+     translúcido sobre os círculos decorativos das seções.
+     ============================================================ */
+  html:not([data-theme="kda"]) body{line-height:1.65}
+  html:not([data-theme="kda"]){
+    --panel-solid:#1f1b15;--panel-solid2:#26211a;--chip-solid:#2a251d;
+    --align-x:max(24px,calc((100vw - 1180px)/2 + 24px));
+  }
+  html:not([data-theme="kda"]) #sobre,
+  html:not([data-theme="kda"]) #experiencia,
+  html:not([data-theme="kda"]) #habilidades{
+    --panel-solid:#f0e8d7;--panel-solid2:#f6f0e2;--chip-solid:#e9e0cd}
+
+  /* botões formais retos, com a borda inteira (sem recorte de canto) */
+  html:not([data-theme="kda"]) .btn{clip-path:none;border-radius:0;letter-spacing:.14em}
+  html:not([data-theme="kda"]) .btn:hover{transform:translateY(-2px)}
+  html:not([data-theme="kda"]) .theme-toggle{border-radius:0}
+
+  /* hero: quadro emoldurado como o do roxo, foto circular original */
+  html:not([data-theme="kda"]) .hero{
+    margin:18px 18px 0;min-height:0;border:1px solid var(--ln-dark);
+    background:
+      radial-gradient(760px 480px at 84% 8%,rgba(243,236,221,.08),transparent 62%),
+      linear-gradient(180deg,#1d1a16 0%,var(--ink) 55%,#12100d 100%)}
+  html:not([data-theme="kda"]) .hero::before{
+    inset:7px;top:7px;left:7px;right:7px;height:auto;
+    border:1px solid rgba(243,236,221,.20);background:none}
+  html:not([data-theme="kda"]) .hero::after{content:none}
+  html:not([data-theme="kda"]) .hero-inner{
+    width:56%;padding:68px 24px 72px clamp(26px,4.5vw,68px)}
+  html:not([data-theme="kda"]) .hello{font-size:1.02rem}
+  html:not([data-theme="kda"]) h1{
+    font-size:clamp(3rem,7.6vw,5.9rem);line-height:1.04;margin:16px 0 12px}
+  html:not([data-theme="kda"]) .role{
+    font-family:var(--serif);font-size:clamp(1.05rem,2vw,1.3rem);
+    line-height:1.9;column-gap:5px}
+  html:not([data-theme="kda"]) .role .sep{margin:0 0 0 5px}
+  html:not([data-theme="kda"]) .lead-sub{max-width:28rem;margin-top:20px}
+  html:not([data-theme="kda"]) .hero-cta{margin-top:34px}
+  /* foto exatamente como no formal original: círculo, anel creme,
+     sem máscara, sem ampliar/cortar cabelo, mão ou camisa */
+  html:not([data-theme="kda"]) .hero-art{
+    top:50%;right:clamp(26px,4.5vw,68px);bottom:auto;
+    transform:translateY(-50%);width:min(32vw,400px);height:auto;
+    aspect-ratio:1/1;border-radius:50%;border:3px solid var(--cream);
+    padding:14px}
+  html:not([data-theme="kda"]) .hero-art .retrato{display:none}
+  html:not([data-theme="kda"]) .hero-art .retrato-formal{
+    display:block;position:static;width:100%;height:100%;
+    border-radius:50%;object-fit:cover;object-position:center;
+    -webkit-mask-image:none;mask-image:none}
+  html:not([data-theme="kda"]) .hero-art .shard,
+  html:not([data-theme="kda"]) .hero-art .spark{display:none}
+
+  /* faixas e seções na largura do roxo (1180px), alternância de
+     fundo preto/creme mantida, com respiro inferior dentro da cor */
+  html:not([data-theme="kda"]) main>div.wrap{
+    padding-left:var(--align-x);padding-right:var(--align-x)}
+  html:not([data-theme="kda"]) section.wrap{
+    padding:72px var(--align-x) 72px;scroll-margin-top:72px}
+  html:not([data-theme="kda"]) section.wrap::after{content:none}
+
+  /* destaques: grade de 5 quadrados separados por fio, como o roxo */
+  html:not([data-theme="kda"]) .stats{
+    margin-top:16px;border:1px solid var(--ln-dark);
+    background:rgba(243,236,221,.34);gap:1px;padding:0}
+  html:not([data-theme="kda"]) main>div.wrap:has(>.stats){padding-bottom:64px}
+  html:not([data-theme="kda"]) .stat{
+    background:#1c1915;padding:18px;border-left:none;align-items:center}
+  html:not([data-theme="kda"]) .stat:first-child{padding-left:18px}
+  html:not([data-theme="kda"]) .stat .gem{
+    display:block;width:9px;height:9px;border-radius:50%;transform:none;
+    background:var(--cream-dim);border:none;box-shadow:none}
+  html:not([data-theme="kda"]) .stat b{font-size:1.08rem;line-height:1.3}
+  html:not([data-theme="kda"]) .stat span{font-size:.84rem;line-height:1.45;margin-top:0}
+
+  /* cabeçalho de seção: mesma linha ponto + título + fio do roxo */
+  html:not([data-theme="kda"]) .sec-head{
+    flex-direction:row;align-items:center;gap:16px;margin-bottom:26px}
+  html:not([data-theme="kda"]) .sec-head .gem{
+    display:block;width:9px;height:9px;border-radius:50%;transform:none;
+    background:var(--fg);border:none;box-shadow:none}
+  html:not([data-theme="kda"]) .sec-head .rule{
+    order:0;flex:1;min-width:60px;margin-bottom:0;
+    background:linear-gradient(90deg,var(--ln),transparent)}
+  html:not([data-theme="kda"]) h2{
+    font-size:clamp(1.7rem,3.6vw,2.35rem);line-height:1.2;max-width:none}
+  html:not([data-theme="kda"]) .sec-sub{
+    font-size:1.05rem;margin:-10px 0 28px;max-width:46rem}
+
+  /* painéis: mesmo quadrado do roxo, fundo opaco na cor do formal */
+  html:not([data-theme="kda"]) .panel{
+    background:linear-gradient(155deg,var(--panel-solid2),var(--panel-solid) 60%);
+    border:1px solid var(--ln,var(--ln-dark));
+    box-shadow:0 24px 60px rgba(0,0,0,.20)}
+
+  /* sobre: painel de texto como no formal original, sem arte/chibi */
+  html:not([data-theme="kda"]) .about{grid-template-columns:1fr}
+  html:not([data-theme="kda"]) .about .photo,
+  html:not([data-theme="kda"]) .about .chibi-side{display:none}
+  html:not([data-theme="kda"]) .about .text{padding:36px 38px}
+  html:not([data-theme="kda"]) .about .kicker{display:none}
+  html:not([data-theme="kda"]) .about h3{
+    font-size:clamp(1.7rem,3vw,2.2rem);margin:0 0 16px}
+  html:not([data-theme="kda"]) .about p{
+    font-size:1rem;line-height:1.65;max-width:46rem;margin:0 0 13px}
+  html:not([data-theme="kda"]) .about .sign{font-size:1.3rem;margin-top:18px}
+  html:not([data-theme="kda"]) .focus{gap:16px;margin-top:16px;border:none}
+  html:not([data-theme="kda"]) .focus-item{
+    background:var(--panel-solid);border:1px solid var(--ln);padding:20px}
+  html:not([data-theme="kda"]) .focus-item .gem{
+    width:8px;height:8px;border:none;background:var(--fg)}
+  html:not([data-theme="kda"]) .focus-item h3{font-size:1.18rem}
+
+  /* formação: 2 cards separados + faixa abaixo, como o roxo */
+  html:not([data-theme="kda"]) .edu-grid{gap:16px;border:none}
+  html:not([data-theme="kda"]) .edu-card{
+    border:1px solid var(--ln);padding:28px 32px}
+  html:not([data-theme="kda"]) .edu-card h3{font-size:1.65rem;margin:9px 0 4px}
+  html:not([data-theme="kda"]) .edu-card .org{font-size:1rem}
+  html:not([data-theme="kda"]) .edu-card p{line-height:1.65;margin:11px 0 0}
+  html:not([data-theme="kda"]) .edu-exp{
+    margin-top:16px;border:1px solid var(--ln);padding:22px 32px;gap:10px 26px}
+  html:not([data-theme="kda"]) .edu-exp b{font-size:1.15rem}
+
+  /* experiência: mesma grade e painel lateral, só a frase (sem arte) */
+  html:not([data-theme="kda"]) .exp-intro{margin:-10px 0 28px}
+  html:not([data-theme="kda"]) .exp-intro .traj{font-size:1.45rem;margin-bottom:6px}
+  html:not([data-theme="kda"]) .exp-intro p{font-size:1rem}
+  html:not([data-theme="kda"]) .job h3{font-size:1.5rem;margin-top:7px}
+  html:not([data-theme="kda"]) .job .org{font-size:1rem}
+  html:not([data-theme="kda"]) .job p{line-height:1.65}
+  html:not([data-theme="kda"]) .job li{border-radius:0;background:var(--chip-solid)}
+  html:not([data-theme="kda"]) .job ul.topics li{background:none;border:none}
+  html:not([data-theme="kda"]) .exp-side{top:104px}
+  html:not([data-theme="kda"]) .exp-side img{display:none}
+  html:not([data-theme="kda"]) .exp-side blockquote{
+    font-size:1.25rem;line-height:1.65;padding:34px 30px 0}
+  html:not([data-theme="kda"]) .exp-side cite{font-size:1.05rem;padding-bottom:34px}
+
+  /* projetos: mesmos cards/gaps/bordas do roxo, sem chibi no formal */
+  html:not([data-theme="kda"]) .filters{gap:10px;margin-bottom:24px}
+  html:not([data-theme="kda"]) .filter{padding:10px 20px;letter-spacing:.1em}
+  html:not([data-theme="kda"]) .projects{gap:16px;border:none}
+  html:not([data-theme="kda"]) .card,
+  html:not([data-theme="kda"]) .card.wide{
+    grid-template-columns:1fr;
+    background:linear-gradient(155deg,var(--panel-solid2),var(--panel-solid) 65%);
+    border:1px solid var(--ln);box-shadow:none}
+  html:not([data-theme="kda"]) .card:hover{
+    transform:translateY(-5px);border-color:var(--cream-dim);
+    box-shadow:0 26px 54px rgba(0,0,0,.35);
+    background:linear-gradient(155deg,var(--panel-solid2),var(--panel-solid) 65%)}
+  html:not([data-theme="kda"]) .card-body{padding:26px 28px}
+  html:not([data-theme="kda"]) .card-chibi{display:none}
+  html:not([data-theme="kda"]) .card-cat{border-radius:0;background:var(--chip-solid)}
+  html:not([data-theme="kda"]) .card h3{font-size:1.5rem}
+  html:not([data-theme="kda"]) .card p{line-height:1.65}
+  html:not([data-theme="kda"]) .tags li{
+    border-radius:0;background:var(--chip-solid);font-size:.78rem}
+
+  /* habilidades, IA e idiomas: mesmos quadrados e respiros */
+  html:not([data-theme="kda"]) .skills{gap:16px;border:none}
+  html:not([data-theme="kda"]) .skill-group{
+    border:1px solid var(--ln);padding:26px}
+  html:not([data-theme="kda"]) .skill-group h3{font-size:1.32rem}
+  html:not([data-theme="kda"]) .skill-group h3 .gem{
+    width:8px;height:8px;border:none;background:var(--fg)}
+  html:not([data-theme="kda"]) .skill-group .hint{margin-bottom:16px}
+  html:not([data-theme="kda"]) .chips li{
+    border-radius:0;background:var(--chip-solid);font-weight:500}
+  html:not([data-theme="kda"]) .ai-panel{
+    margin-top:16px;border:1px solid var(--ln);padding:34px 38px;
+    background:linear-gradient(155deg,var(--panel-solid2),var(--panel-solid) 62%)}
+  html:not([data-theme="kda"]) .ai-panel h3{
+    font-size:clamp(1.5rem,2.8vw,1.95rem)}
+  html:not([data-theme="kda"]) .ai-panel h3 .gem{
+    width:9px;height:9px;border:none;background:var(--fg)}
+  html:not([data-theme="kda"]) .ai-panel .ai-intro{line-height:1.65}
+  html:not([data-theme="kda"]) .ai-tools li{
+    border-radius:0;background:var(--chip-solid);font-size:1.1rem}
+  html:not([data-theme="kda"]) .ai-uses b{font-size:1.18rem}
+  html:not([data-theme="kda"]) .ai-uses span{line-height:1.65}
+  html:not([data-theme="kda"]) .langs-mini{
+    margin-top:16px;border:1px solid var(--ln);padding:20px 26px;
+    background:linear-gradient(155deg,var(--panel-solid2),var(--panel-solid) 60%)}
+  html:not([data-theme="kda"]) .langs-mini h3{font-size:1.25rem}
+  html:not([data-theme="kda"]) .langs-mini h3 .gem{
+    width:8px;height:8px;border:none;background:var(--fg)}
+
+  /* contato: mesmo painel centralizado do roxo, sem chibi no formal */
+  html:not([data-theme="kda"]) .contact{
+    margin:84px 0 96px;border:1px solid var(--ln-dark);
+    background:radial-gradient(760px 380px at 50% -30%,rgba(243,236,221,.08),transparent 65%),
+               linear-gradient(155deg,var(--panel-solid2),var(--panel-solid));
+    scroll-margin-top:86px}
+  html:not([data-theme="kda"]) .contact-body{padding:84px 76px 76px}
+  html:not([data-theme="kda"]) .contact-body::before{content:none}
+  html:not([data-theme="kda"]) .contact h2{
+    font-size:clamp(2.1rem,4.6vw,3.2rem)}
+  html:not([data-theme="kda"]) .contact p{font-size:1.05rem;margin-top:26px}
+  html:not([data-theme="kda"]) .contact-cta{margin-top:46px}
+  html:not([data-theme="kda"]) .contact-chibi{display:none}
+  html:not([data-theme="kda"]) .foot-inner{padding:36px 24px 34px}
+
+  /* tablet: mesmos degraus do roxo */
+  @media (max-width:1020px){
+    html:not([data-theme="kda"]) section.wrap{padding-top:72px}
+    html:not([data-theme="kda"]) .hero-inner{width:60%}
+    html:not([data-theme="kda"]) .hero-art{width:min(34vw,340px);right:26px}
+    html:not([data-theme="kda"]) .focus{grid-template-columns:1fr 1fr}
+    html:not([data-theme="kda"]) .skills{grid-template-columns:1fr}
+    html:not([data-theme="kda"]) .stats{grid-template-columns:1fr 1fr}
+    html:not([data-theme="kda"]) .stat{border-top:none;padding:18px}
+    html:not([data-theme="kda"]) .stat:first-child{padding-left:18px}
+    html:not([data-theme="kda"]) .edu-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:900px){
+    html:not([data-theme="kda"]) .hero{display:flex;flex-direction:column}
+    html:not([data-theme="kda"]) .hero-inner{
+      order:1;width:auto;padding:42px 26px 16px}
+    html:not([data-theme="kda"]) .hero-art{
+      order:2;position:relative;top:auto;right:auto;transform:none;
+      width:min(64vw,320px);height:auto;margin:28px auto 48px}
+    html:not([data-theme="kda"]) .projects{grid-template-columns:1fr}
+    html:not([data-theme="kda"]) .contact-cta{grid-template-columns:minmax(0,440px)}
+  }
+
+  /* celular: mesmos quadrados e respiros do roxo */
+  @media (max-width:720px){
+    html:not([data-theme="kda"]){--align-x:16px}
+    html:not([data-theme="kda"]) body{line-height:1.65}
+    html:not([data-theme="kda"]) section.wrap{padding:52px 16px 56px}
+    html:not([data-theme="kda"]) .sec-head{margin-bottom:20px;row-gap:12px}
+    html:not([data-theme="kda"]) .sec-head .gem{align-self:flex-start;margin-top:9px}
+    html:not([data-theme="kda"]) .sec-head h2{flex:1 1 0;min-width:0;
+      font-size:clamp(1.55rem,6.4vw,1.85rem)}
+    html:not([data-theme="kda"]) .sec-head .rule{flex:1 1 100%}
+    html:not([data-theme="kda"]) .sec-sub{margin:-6px 0 22px;font-size:1rem}
+    html:not([data-theme="kda"]) .hero{margin:12px 10px 0}
+    html:not([data-theme="kda"]) .hero::before{inset:7px;left:7px;right:7px;top:7px}
+    html:not([data-theme="kda"]) .hero-inner{padding:30px 22px 6px}
+    html:not([data-theme="kda"]) .hello{font-size:.98rem}
+    html:not([data-theme="kda"]) h1{
+      font-size:clamp(2.9rem,12.8vw,3.6rem);margin:12px 0 10px}
+    html:not([data-theme="kda"]) .role{font-size:1.08rem;line-height:1.7}
+    html:not([data-theme="kda"]) .lead-sub{font-size:.98rem;margin-top:16px}
+    html:not([data-theme="kda"]) .hero-cta{margin-top:26px}
+    html:not([data-theme="kda"]) .hero-art{
+      width:min(68vw,300px);height:auto;margin:24px auto 40px;padding:10px}
+    html:not([data-theme="kda"]) main>div.wrap{padding-left:16px;padding-right:16px}
+    html:not([data-theme="kda"]) main>div.wrap:has(>.stats){padding-bottom:48px}
+    html:not([data-theme="kda"]) .stats{
+      grid-template-columns:1fr 1fr;margin-top:12px;padding:0;column-gap:1px}
+    html:not([data-theme="kda"]) .stat{padding:16px 14px}
+    html:not([data-theme="kda"]) .stat:first-child{padding-left:14px}
+    html:not([data-theme="kda"]) .stat b{font-size:1.02rem}
+    html:not([data-theme="kda"]) .about .text{padding:26px 22px}
+    html:not([data-theme="kda"]) .about h3{font-size:1.85rem}
+    html:not([data-theme="kda"]) .focus{gap:12px;margin-top:12px;grid-template-columns:1fr}
+    html:not([data-theme="kda"]) .focus-item{padding:18px}
+    html:not([data-theme="kda"]) .edu-card{padding:24px 22px}
+    html:not([data-theme="kda"]) .edu-card h3{font-size:1.55rem}
+    html:not([data-theme="kda"]) .edu-exp{padding:20px 22px}
+    html:not([data-theme="kda"]) .exp-intro{margin:-6px 0 28px}
+    html:not([data-theme="kda"]) .timeline{padding-left:30px}
+    html:not([data-theme="kda"]) .job::before{left:-28px}
+    html:not([data-theme="kda"]) .job h3{font-size:1.38rem}
+    html:not([data-theme="kda"]) .exp-side blockquote{padding:28px 24px 0}
+    html:not([data-theme="kda"]) .exp-side cite{padding-bottom:28px}
+    html:not([data-theme="kda"]) .filters{gap:8px;margin-bottom:18px}
+    html:not([data-theme="kda"]) .filter{padding:10px 14px;letter-spacing:.06em}
+    html:not([data-theme="kda"]) .card-body{padding:24px 22px}
+    html:not([data-theme="kda"]) .card h3{font-size:1.42rem}
+    html:not([data-theme="kda"]) .skills{gap:12px}
+    html:not([data-theme="kda"]) .skill-group{padding:22px}
+    html:not([data-theme="kda"]) .ai-panel{padding:26px 20px;margin-top:12px}
+    html:not([data-theme="kda"]) .ai-panel h3{font-size:1.65rem}
+    html:not([data-theme="kda"]) .langs-mini{padding:18px 20px}
+    html:not([data-theme="kda"]) .contact{margin:64px 0 72px}
+    html:not([data-theme="kda"]) .contact-body{padding:54px 20px 50px}
+    html:not([data-theme="kda"]) .contact h2{font-size:clamp(2rem,8vw,2.4rem)}
+    html:not([data-theme="kda"]) .contact p{margin-top:18px}
+    html:not([data-theme="kda"]) .contact-cta{
+      grid-template-columns:1fr;margin-top:30px;gap:12px}
+    html:not([data-theme="kda"]) .foot-inner{padding:30px 18px 28px}
+  }
+  @media (max-width:480px){
+    html:not([data-theme="kda"]) .hero-art{width:min(72vw,280px)}
+    html:not([data-theme="kda"]) .stat{padding:14px 12px}
+    html:not([data-theme="kda"]) .stat:first-child{padding-left:12px}
+  }
+  @media (max-width:380px){
+    html:not([data-theme="kda"]){--align-x:12px}
+    html:not([data-theme="kda"]) section.wrap{padding:52px 12px 52px}
+    html:not([data-theme="kda"]) main>div.wrap{padding-left:12px;padding-right:12px}
+    html:not([data-theme="kda"]) .hero-inner{padding:28px 18px 6px}
+  }
 </style>
 </head>
 <body>
