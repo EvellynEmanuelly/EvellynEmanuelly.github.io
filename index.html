@@ -97,17 +97,34 @@
   .brand .name i{font-style:normal;color:var(--gold-soft)}
   .nav-links{display:flex;gap:6px;margin-left:auto}
   .nav-links a{text-decoration:none;color:#e9e2ff;font-weight:500;font-size:.8rem;
-    letter-spacing:.13em;text-transform:uppercase;padding:9px 10px;display:inline-flex;align-items:center;min-height:40px;
+    letter-spacing:.11em;text-transform:uppercase;padding:9px 8px;display:inline-flex;align-items:center;min-height:40px;
     border:1px solid transparent;transition:color .18s ease,border-color .18s ease}
   .nav-links a:hover{color:var(--gold-soft)}
   /* seção atual emoldurada em dourado, como o INÍCIO da referência */
   .nav-links a.active{color:var(--gold-soft);border-color:rgba(201,164,92,.75);
     background:rgba(201,164,92,.06)}
-  /* com a aba Contato são sete itens: compacta um pouco antes do
+  /* com a aba Idiomas são oito itens: compacta em degraus antes do
      ponto em que o menu vira hambúrguer, para caber sem apertar */
-  @media (max-width:1080px){
-    .nav-links a{padding:9px 7px;letter-spacing:.09em;font-size:.76rem}
-    .brand .name{letter-spacing:.28em}
+  @media (max-width:1180px){
+    .nav-links a{padding:9px 6px;letter-spacing:.08em;font-size:.76rem}
+    .brand .name{letter-spacing:.3em}
+  }
+  @media (max-width:1020px){
+    .nav{gap:10px}
+    .nav-links a{padding:9px 5px;letter-spacing:.05em;font-size:.72rem}
+    .brand .name{font-size:1.02rem;letter-spacing:.22em}
+  }
+  @media (max-width:980px){
+    .nav{gap:8px}
+    .nav-links{gap:2px}
+    .nav-links a{padding:9px 4px;letter-spacing:.03em;font-size:.7rem}
+    .brand .name{font-size:.95rem;letter-spacing:.16em}
+    html:not([data-theme="kda"]) header .brand .name{font-size:1.28rem}
+    header .theme-toggle{padding:8px 10px;font-size:.7rem}
+    html:not([data-theme="kda"]) header .theme-toggle{letter-spacing:.08em}
+  }
+  @media (max-width:920px){
+    .nav-links a{padding:9px 3px;letter-spacing:.02em;font-size:.68rem}
   }
 
   /* menu mobile: botão hambúrguer + lista de seções */
@@ -456,6 +473,24 @@
     .ai-tools li{font-size:.96rem;padding:11px 16px}
   }
 
+  /* idiomas: três colunas com gema, nome e nível */
+  .langs{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none}
+  .langs li{display:flex;align-items:center;gap:16px;min-width:0;padding:30px 34px}
+  .langs li+li{border-left:1px solid rgba(201,164,92,.22)}
+  .langs .gem{width:12px;height:12px;flex:none;transform:rotate(45deg);
+    background:linear-gradient(135deg,var(--violet-soft),var(--violet));
+    box-shadow:0 0 13px rgba(139,92,246,.8)}
+  .langs b{display:block;font-family:"Cinzel",serif;font-weight:700;
+    font-size:1.35rem;line-height:1.25;letter-spacing:.04em;color:#fff}
+  .langs .lvl{display:block;margin-top:4px;font-size:.82rem;font-weight:600;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft)}
+  @media (max-width:720px){
+    .langs{grid-template-columns:1fr}
+    .langs li{padding:22px 24px}
+    .langs li+li{border-left:none;border-top:1px solid rgba(201,164,92,.22)}
+    .langs b{font-size:1.25rem}
+  }
+
   /* contato: painel centralizado e estendido para baixo; a chibi do
      café fica inteira dentro do quadro, com respiro abaixo dos pés */
   .contact{margin:110px 0 108px;position:relative;text-align:center;scroll-margin-top:86px;
@@ -581,14 +616,28 @@
     --pad-x:max(28px,calc((100vw - 1120px)/2));
     --serif:"Playfair Display",Georgia,"Times New Roman",serif;
   }
-  /* transição suave das cores ao alternar de tema */
+  /* transição suave ao alternar de tema: cores e bordas de tudo
+     deslizam juntas (classe temporária durante a troca) e, onde o
+     navegador suporta, a troca inteira vira um crossfade da página
+     (View Transitions, no script) — sem piscar nem salto seco */
   body,header,footer,.hero,.panel,.card,.stat,.focus-item,.filter,.btn,
   .chips li,.ai-tools li,.job li,.tags li,.theme-toggle,.menu-toggle,
   .nav-links a,.mobile-nav a{
-    transition:background-color .35s ease,color .35s ease,
-      border-color .35s ease,box-shadow .35s ease,transform .18s ease,filter .18s ease}
-  @keyframes themeFade{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
-  main.theme-anim{animation:themeFade .45s ease}
+    transition:background-color .5s ease,color .5s ease,
+      border-color .5s ease,box-shadow .5s ease,transform .18s ease,filter .18s ease}
+  html.theme-switching *,html.theme-switching *::before,
+  html.theme-switching *::after{
+    transition:background-color .55s ease,color .55s ease,
+      border-color .55s ease,box-shadow .55s ease,
+      fill .55s ease,stroke .55s ease,opacity .55s ease!important}
+  ::view-transition-old(root),::view-transition-new(root){
+    animation-duration:.6s;
+    animation-timing-function:cubic-bezier(.22,.61,.36,1)}
+  @keyframes themeFade{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
+  main.theme-anim{animation:themeFade .6s cubic-bezier(.22,.61,.36,1)}
+  /* reserva sem View Transitions: o conteúdo respira para fora,
+     o tema troca e ele volta suave */
+  main.theme-fading{opacity:.25;transition:opacity .18s ease}
 
   html:not([data-theme="kda"]) body{
     background:var(--ink);color:var(--cream);
@@ -612,6 +661,8 @@
   html:not([data-theme="kda"]) .theme-toggle .to-kda-full{display:inline}
   @media (max-width:1080px){
     .theme-toggle{padding:8px 13px;font-size:.74rem}
+    html[data-theme="kda"] .theme-toggle .to-formal-full{display:none}
+    html[data-theme="kda"] .theme-toggle .to-formal-short{display:inline}
   }
   @media (max-width:560px){
     .theme-toggle{padding:8px 12px;font-size:.72rem;letter-spacing:.05em;gap:7px}
@@ -768,7 +819,8 @@
     --fg:var(--ink);--mut:var(--paper-mut);--faint:var(--paper-faint);
     --ln:var(--ln-light);background:var(--paper);color:var(--ink)}
   html:not([data-theme="kda"]) #formacao,
-  html:not([data-theme="kda"]) #projetos{
+  html:not([data-theme="kda"]) #projetos,
+  html:not([data-theme="kda"]) #idiomas{
     --fg:var(--cream);--mut:var(--cream-dim);--faint:var(--cream-faint);
     --ln:var(--ln-dark);background:var(--ink);color:var(--cream)}
   html:not([data-theme="kda"]) #sobre::before{
@@ -781,6 +833,8 @@
     top:-380px;right:-260px;background:var(--ink-soft)}
   html:not([data-theme="kda"]) #habilidades::before{
     bottom:-440px;right:-240px;background:rgba(23,21,18,.055)}
+  html:not([data-theme="kda"]) #idiomas::before{
+    top:-380px;left:-240px;background:var(--ink-soft)}
 
   /* cabeçalho de seção: linha fina + título serifado grande */
   html:not([data-theme="kda"]) .sec-head{
@@ -1002,6 +1056,26 @@
     text-transform:none;letter-spacing:0;font-size:1.25rem;color:var(--fg)}
   html:not([data-theme="kda"]) .ai-video span{color:var(--mut)}
 
+  /* idiomas (preto): fecha a página junto do contato, no mesmo
+     capítulo escuro — por isso o respiro de baixo é menor */
+  html:not([data-theme="kda"]) #idiomas{padding-bottom:40px}
+  html:not([data-theme="kda"]) .langs li{padding:42px 40px;gap:18px}
+  html:not([data-theme="kda"]) .langs li+li{border-left-color:var(--ln)}
+  html:not([data-theme="kda"]) .langs .gem{
+    width:7px;height:7px;border-radius:50%;transform:none;
+    background:var(--fg);box-shadow:none}
+  html:not([data-theme="kda"]) .langs b{
+    font-family:var(--serif);font-weight:500;font-size:2rem;
+    letter-spacing:0;color:var(--fg)}
+  html:not([data-theme="kda"]) .langs .lvl{
+    margin-top:2px;font-style:italic;font-weight:400;font-size:1.05rem;
+    letter-spacing:.02em;text-transform:none;color:var(--mut)}
+  @media (max-width:720px){
+    html:not([data-theme="kda"]) .langs li{padding:26px 24px}
+    html:not([data-theme="kda"]) .langs li+li{border-top-color:var(--ln)}
+    html:not([data-theme="kda"]) .langs b{font-size:1.7rem}
+  }
+
   /* contato (preto) e rodapé — copyrights nos dois temas */
   html:not([data-theme="kda"]) .contact{
     --fg:var(--cream);--mut:var(--cream-dim);--ln:var(--ln-dark);
@@ -1080,7 +1154,11 @@
     body,header,footer,.hero,.panel,.card,.stat,.focus-item,.filter,.btn,
     .chips li,.ai-tools li,.job li,.tags li,.theme-toggle,.menu-toggle,
     .nav-links a,.mobile-nav a{transition:none}
+    html.theme-switching *,html.theme-switching *::before,
+    html.theme-switching *::after{transition:none!important}
+    ::view-transition-old(root),::view-transition-new(root){animation:none}
     main.theme-anim{animation:none}
+    main.theme-fading{opacity:1;transition:none}
   }
 
   /* ============================================================
@@ -1306,6 +1384,7 @@
       <a href="#experiencia">Experiência</a>
       <a href="#projetos">Projetos</a>
       <a href="#habilidades">Habilidades</a>
+      <a href="#idiomas">Idiomas</a>
       <a href="#contato">Contato</a>
     </nav>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Mudar tema">
@@ -1322,6 +1401,7 @@
     <a href="#experiencia"><span class="gem" aria-hidden="true"></span>Experiência<span class="arrow" aria-hidden="true">→</span></a>
     <a href="#projetos"><span class="gem" aria-hidden="true"></span>Projetos<span class="arrow" aria-hidden="true">→</span></a>
     <a href="#habilidades"><span class="gem" aria-hidden="true"></span>Habilidades<span class="arrow" aria-hidden="true">→</span></a>
+    <a href="#idiomas"><span class="gem" aria-hidden="true"></span>Idiomas<span class="arrow" aria-hidden="true">→</span></a>
     <a href="#contato"><span class="gem" aria-hidden="true"></span>Contato<span class="arrow" aria-hidden="true">→</span></a>
   </nav>
 </header>
@@ -1713,6 +1793,21 @@
 
   </section>
 
+  <!-- IDIOMAS -->
+  <section id="idiomas" class="wrap">
+    <div class="sec-head"><span class="gem" aria-hidden="true"></span><h2>Idiomas</h2><span class="rule" aria-hidden="true"></span></div>
+    <div class="panel">
+      <ul class="langs">
+        <li><span class="gem" aria-hidden="true"></span>
+          <div><b>Português</b><span class="lvl">Nativa</span></div></li>
+        <li><span class="gem" aria-hidden="true"></span>
+          <div><b>Inglês</b><span class="lvl">Básico</span></div></li>
+        <li><span class="gem" aria-hidden="true"></span>
+          <div><b>Espanhol</b><span class="lvl">Básico</span></div></li>
+      </ul>
+    </div>
+  </section>
+
   <!-- CONTATO -->
   <div class="wrap">
     <div class="panel contact" id="contato">
@@ -1774,15 +1869,97 @@
       isKda ? "Alternar para a versão formal" : "Mudar tema");
   }
   syncThemeButton();
-  themeToggle.addEventListener("click", function(){
-    var next = document.documentElement.getAttribute("data-theme") === "kda"
-      ? "formal" : "kda";
+
+  // Ao trocar de tema, a pessoa continua onde está: antes da troca,
+  // guarda qual seção está logo abaixo do cabeçalho e em que ponto
+  // dela (proporção da altura, pois os temas têm alturas diferentes);
+  // depois da troca, volta para o mesmo ponto da mesma seção.
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var anchorSelectors = [".hero", ".stats", "#sobre", "#formacao",
+    "#experiencia", "#projetos", "#habilidades", "#idiomas",
+    "#contato", "footer"];
+  function captureAnchor(){
+    if (window.scrollY <= 2) return { top: true };
+    var line = 92; // logo abaixo do cabeçalho fixo
+    var best = null;
+    anchorSelectors.forEach(function(sel){
+      var el = document.querySelector(sel);
+      if (!el) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.top <= line && (!best || rect.top > best.rect.top)) {
+        best = { el: el, rect: rect };
+      }
+    });
+    if (!best) return null;
+    var ratio = best.rect.height > 0
+      ? (line - best.rect.top) / best.rect.height : 0;
+    ratio = Math.max(0, Math.min(1, ratio));
+    return { el: best.el, ratio: ratio, line: line };
+  }
+  function restoreAnchor(anchor){
+    var target = 0;
+    if (anchor && !anchor.top) {
+      var rect = anchor.el.getBoundingClientRect();
+      target = window.scrollY + rect.top +
+        anchor.ratio * rect.height - anchor.line;
+      target = Math.max(0, target);
+    }
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, target);
+    root.style.scrollBehavior = prev;
+    return target;
+  }
+  function applyTheme(next, anchor){
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("evellyn-theme", next); } catch (e) {}
     syncThemeButton();
-    mainEl.classList.remove("theme-anim");
-    void mainEl.offsetWidth;
-    mainEl.classList.add("theme-anim");
+    return restoreAnchor(anchor);
+  }
+  var themeSwitching = false;
+  themeToggle.addEventListener("click", function(){
+    if (themeSwitching) return;
+    var next = document.documentElement.getAttribute("data-theme") === "kda"
+      ? "formal" : "kda";
+    var anchor = captureAnchor();
+    if (reduceMotion.matches) { applyTheme(next, anchor); return; }
+    themeSwitching = true;
+    document.documentElement.classList.add("theme-switching");
+    if (document.startViewTransition) {
+      // crossfade da página inteira, já na posição restaurada
+      var applied = null;
+      var vt = document.startViewTransition(function(){
+        applied = applyTheme(next, anchor);
+      });
+      var done = function(){
+        document.documentElement.classList.remove("theme-switching");
+        themeSwitching = false;
+        // se algo assentou depois (imagem, fonte), realinha sem salto
+        if (applied !== null && Math.abs(window.scrollY - applied) <= 2) {
+          restoreAnchor(anchor);
+        }
+      };
+      vt.finished.then(done, done);
+    } else {
+      // reserva: o conteúdo respira para fora, troca e volta suave
+      mainEl.classList.add("theme-fading");
+      setTimeout(function(){
+        var applied = applyTheme(next, anchor);
+        mainEl.classList.remove("theme-fading");
+        mainEl.classList.remove("theme-anim");
+        void mainEl.offsetWidth;
+        mainEl.classList.add("theme-anim");
+        setTimeout(function(){
+          document.documentElement.classList.remove("theme-switching");
+          mainEl.classList.remove("theme-anim");
+          themeSwitching = false;
+          if (Math.abs(window.scrollY - applied) <= 2) {
+            restoreAnchor(anchor);
+          }
+        }, 650);
+      }, 190);
+    }
   });
 
   // menu mobile: abre/fecha a lista de seções; tocar numa seção fecha
