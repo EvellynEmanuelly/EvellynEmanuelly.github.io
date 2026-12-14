@@ -616,32 +616,28 @@
   .nav-links a,.mobile-nav a{
     transition:background-color .5s ease,color .5s ease,
       border-color .5s ease,box-shadow .5s ease,transform .18s ease,filter .18s ease}
-  /* esmaecer ao alternar de tema: um véu escuro cobre a página
-     suavemente (com leve desfoque do que está atrás), o tema troca
-     por baixo no pico do fade — já na mesma posição — e o véu sai
-     devagar revelando o novo tema. Nada de salto seco. */
+  /* esmaecer ao alternar de tema: um véu de cor sólida e totalmente
+     opaco cobre a página devagar, o tema troca por baixo só com o
+     véu 100% fechado (pausa breve), e o véu sai ainda mais devagar
+     revelando o novo tema — total ~1,45s. Sem backdrop-blur e sem
+     transparência residual: em nenhum frame os dois temas aparecem
+     sobrepostos (nada de fantasma/ghosting). */
   .theme-veil{position:fixed;inset:0;z-index:999;pointer-events:none;
-    opacity:0;visibility:hidden;
-    background:linear-gradient(160deg,#15101e 0%,#0b0910 55%,#171512 100%);
-    -webkit-backdrop-filter:blur(0) saturate(1);
-    backdrop-filter:blur(0) saturate(1);
-    /* saída do véu (revelar o novo tema): mais longa e macia */
-    transition:opacity .48s cubic-bezier(.22,.61,.36,1),
-      -webkit-backdrop-filter .48s cubic-bezier(.22,.61,.36,1),
-      backdrop-filter .48s cubic-bezier(.22,.61,.36,1),
-      visibility 0s linear .48s}
-  .theme-veil.on{opacity:1;visibility:visible;
-    -webkit-backdrop-filter:blur(7px) saturate(.85);
-    backdrop-filter:blur(7px) saturate(.85);
-    /* entrada do véu (esmaecer a página): acelera para o escuro */
-    transition:opacity .34s ease-in,
-      -webkit-backdrop-filter .34s ease-in,
-      backdrop-filter .34s ease-in,
+    opacity:0;visibility:hidden;will-change:opacity;
+    background:#100c16;
+    /* saída do véu (revelar o novo tema): a fase mais longa e macia */
+    transition:opacity .75s ease-in-out,
+      visibility 0s linear .75s}
+  .theme-veil.on{opacity:1;visibility:visible;pointer-events:auto;
+    /* entrada do véu (esmaecer a página até fechar por completo) */
+    transition:opacity .55s ease-in-out,
       visibility 0s}
-  /* no instante da troca (sob o véu opaco) nada transiciona:
-     o novo tema já nasce assentado para ser revelado */
-  html.theme-instant *,html.theme-instant *::before,
-  html.theme-instant *::after{transition:none!important}
+  /* da troca até o fim da revelação nada transiciona (menos o véu):
+     o novo tema já nasce assentado e as cores não morfam por baixo
+     do fade — é isso que evita o efeito fantasma dos dois temas */
+  html.theme-instant *:not(.theme-veil),
+  html.theme-instant *:not(.theme-veil)::before,
+  html.theme-instant *:not(.theme-veil)::after{transition:none!important}
 
   html:not([data-theme="kda"]) body{
     background:var(--ink);color:var(--cream);
@@ -1906,6 +1902,23 @@
   }
   var themeVeil = document.getElementById("themeVeil");
   var themeSwitching = false;
+  // espera o fade do véu terminar de verdade (transitionend), com
+  // um teto de segurança — assim a troca nunca acontece antes de o
+  // véu estar 100% opaco, mesmo se o aparelho engasgar um frame
+  function veilSettled(fallbackMs, done){
+    var finished = false;
+    function finish(){
+      if (finished) return;
+      finished = true;
+      themeVeil.removeEventListener("transitionend", onEnd);
+      done();
+    }
+    function onEnd(e){
+      if (e.target === themeVeil && e.propertyName === "opacity") finish();
+    }
+    themeVeil.addEventListener("transitionend", onEnd);
+    setTimeout(finish, fallbackMs);
+  }
   themeToggle.addEventListener("click", function(){
     if (themeSwitching) return;
     var next = document.documentElement.getAttribute("data-theme") === "kda"
@@ -1913,29 +1926,31 @@
     var anchor = captureAnchor();
     if (reduceMotion.matches) { applyTheme(next, anchor); return; }
     themeSwitching = true;
-    // esmaece: o véu cobre a página (340ms)...
-    themeVeil.classList.add("on");
-    setTimeout(function(){
-      // ...o tema troca por baixo, já na mesma posição, sem
-      // nenhuma transição de cor vazando para a revelação...
-      document.documentElement.classList.add("theme-instant");
-      var applied = applyTheme(next, anchor);
-      void document.documentElement.offsetWidth;
-      document.documentElement.classList.remove("theme-instant");
-      // ...e o véu sai devagar (480ms) revelando o novo tema
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){
+    // 1) esmaece: o véu sólido fecha sobre a página (550ms)...
+    requestAnimationFrame(function(){
+      themeVeil.classList.add("on");
+      veilSettled(700, function(){
+        // 2) véu 100% fechado: o tema troca por baixo, já na mesma
+        // posição, com todas as transições de cor desligadas...
+        document.documentElement.classList.add("theme-instant");
+        var applied = applyTheme(next, anchor);
+        void document.documentElement.offsetWidth;
+        // 3) pausa breve no escuro, para a troca assentar...
+        setTimeout(function(){
+          // 4) ...e o véu sai devagar (750ms) revelando o novo tema,
+          // ainda sem nenhuma transição de cor por baixo do fade
           themeVeil.classList.remove("on");
-          setTimeout(function(){
+          veilSettled(900, function(){
+            document.documentElement.classList.remove("theme-instant");
             themeSwitching = false;
             // se algo assentou depois (imagem, fonte), realinha sem salto
             if (Math.abs(window.scrollY - applied) <= 2) {
               restoreAnchor(anchor);
             }
-          }, 500);
-        });
+          });
+        }, 150);
       });
-    }, 350);
+    });
   });
 
   // menu mobile: abre/fecha a lista de seções; tocar numa seção fecha
