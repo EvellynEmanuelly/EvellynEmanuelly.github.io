@@ -1,0 +1,14 @@
+{
+  "name": "Evellyn Emanuelly — Portfólio",
+  "short_name": "Evellyn",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#171512",
+  "background_color": "#171512",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "og-preview.png", "sizes": "1200x630", "type": "image/png", "purpose": "any" }
+  ]
+}
