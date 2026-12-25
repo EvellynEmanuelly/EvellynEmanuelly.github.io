@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Meus links — portfólio, template e redes de Evellyn Emanuelly, tudo num lugar só." />
+    <link rel="icon" href="data:," />
+    <title>Links — Evy Tech Grow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #120a24;
+        --bg-deep: #08051a;
+        --panel: #1a1033;
+        --panel-2: #25164a;
+        --violet: #8b5cf6;
+        --violet-hot: #7c3aed;
+        --violet-soft: #c4b5fd;
+        --violet-pale: #e0e7ff;
+        --indigo: #2563eb;
+        --text: #f5f3ff;
+        --muted: #c3b8e6;
+        --faint: #978bc4;
+        --line: rgba(139, 92, 246, 0.38);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        background:
+          radial-gradient(120% 60% at 85% -10%, rgba(124, 58, 237, 0.34), transparent 55%),
+          radial-gradient(90% 50% at -10% 30%, rgba(56, 189, 248, 0.10), transparent 60%),
+          radial-gradient(100% 55% at 50% 115%, rgba(79, 70, 229, 0.26), transparent 60%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--text);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow-x: hidden;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* faint oversized ribbon drifting behind everything */
+      .bg-ribbon {
+        position: fixed;
+        inset: auto -30% -18% -30%;
+        width: 160%;
+        height: 55vh;
+        pointer-events: none;
+        opacity: 0.5;
+        z-index: 0;
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 600px);
+        margin: 0 auto;
+        padding: clamp(28px, 7vw, 44px) clamp(18px, 5vw, 28px) 44px;
+      }
+
+      /* ---------- header ---------- */
+      h1 {
+        margin: 0;
+        font-family: "Anton", "Arial Narrow", sans-serif;
+        font-weight: 400;
+        font-size: clamp(46px, 14.5vw, 98px);
+        line-height: 0.95;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        background: linear-gradient(100deg, #c4b5fd 0%, #a78bfa 35%, #818cf8 70%, #38bdf8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: var(--violet);
+      }
+
+
+      .tagline {
+        margin: 14px 0 0;
+        font-size: clamp(13.5px, 3.8vw, 15px);
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .handle-row {
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .handle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 7px 14px;
+        border: 1px solid var(--line);
+        color: var(--violet-pale);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        background: rgba(139, 92, 246, 0.10);
+      }
+      .handle .dot {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: var(--violet);
+        box-shadow: 0 0 10px var(--violet);
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      .handle-row .rule {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, var(--line), transparent);
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.45; transform: scale(0.8); }
+      }
+
+      /* ---------- links ---------- */
+      .links {
+        display: grid;
+        gap: 14px;
+        margin: clamp(28px, 7vw, 38px) 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .card-frame {
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(196, 181, 253, 0.55), rgba(139, 92, 246, 0.18) 45%, rgba(56, 189, 248, 0.45));
+        clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+        transition: filter 0.35s ease, transform 0.35s ease;
+      }
+      a.card-frame { display: block; text-decoration: none; color: inherit; }
+      a.card-frame:hover,
+      a.card-frame:focus-visible {
+        transform: translateY(-3px);
+        filter: drop-shadow(0 14px 28px rgba(124, 58, 237, 0.45));
+      }
+      a.card-frame:focus-visible {
+        outline: 2px solid var(--violet-soft);
+        outline-offset: 4px;
+      }
+      a.card-frame:active { transform: translateY(-1px) scale(0.995); }
+
+      .card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 84px;
+        padding: 18px 20px;
+        overflow: hidden;
+        background: linear-gradient(150deg, var(--panel-2) 0%, var(--panel) 60%, #150d2e 100%);
+        clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+      }
+      /* sheen sweep */
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 30%, rgba(196, 181, 253, 0.16) 48%, rgba(56, 189, 248, 0.10) 55%, transparent 72%);
+        transform: translateX(-110%);
+        transition: transform 0.7s ease;
+        pointer-events: none;
+      }
+      a.card-frame:hover .card::after,
+      a.card-frame:focus-visible .card::after { transform: translateX(110%); }
+
+      .icon-tile {
+        flex: 0 0 auto;
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        color: var(--violet-soft);
+        background:
+          radial-gradient(120% 120% at 20% 0%, rgba(139, 92, 246, 0.45), transparent 60%),
+          linear-gradient(160deg, #35206b, #1e1b4b);
+        box-shadow: inset 0 0 0 1px rgba(196, 181, 253, 0.30);
+        clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      }
+      .icon-tile svg { width: 26px; height: 26px; }
+
+      .card-text { flex: 1; min-width: 0; }
+      .card-title {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-family: "Anton", "Arial Narrow", sans-serif;
+        font-size: clamp(19px, 5.2vw, 22px);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #fff;
+        line-height: 1.1;
+      }
+      .card-desc {
+        margin-top: 4px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .arrow {
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(196, 181, 253, 0.38);
+        border-radius: 50%;
+        color: var(--violet-soft);
+        transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+      }
+      .arrow svg { width: 16px; height: 16px; }
+      a.card-frame:hover .arrow,
+      a.card-frame:focus-visible .arrow {
+        background: linear-gradient(140deg, var(--violet), var(--indigo));
+        color: #fff;
+        transform: rotate(45deg);
+      }
+
+      /* TechFlow — em breve */
+      .card-frame.soon {
+        background: linear-gradient(135deg, rgba(196, 181, 253, 0.42), rgba(139, 92, 246, 0.12) 45%, rgba(56, 189, 248, 0.35));
+      }
+      .card-frame.soon .card { background: linear-gradient(150deg, #211243 0%, #170d33 60%, #120a28 100%); }
+      .badge {
+        font-family: "Manrope", sans-serif;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #fff;
+        padding: 5px 10px 5px 12px;
+        background: linear-gradient(100deg, var(--violet-hot), var(--indigo));
+        clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.5);
+      }
+      .soon-note {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border: 1px dashed rgba(196, 181, 253, 0.42);
+        border-radius: 50%;
+        color: var(--faint);
+      }
+      .soon-note svg { width: 16px; height: 16px; }
+
+      /* entrance */
+      .rise { animation: rise 0.8s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+      .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.14s; }
+      .d3 { animation-delay: 0.23s; } .d4 { animation-delay: 0.32s; }
+      .d5 { animation-delay: 0.41s; } .d6 { animation-delay: 0.5s; }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (min-width: 720px) {
+        .wrap { width: min(100%, 640px); padding-top: 52px; }
+        .card { padding: 20px 24px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rise, .handle .dot { animation: none; }
+        .card::after { transition: none; }
+        a.card-frame, .arrow { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ambient ribbon behind the page -->
+    <svg class="bg-ribbon" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7c3aed" stop-opacity="0" />
+          <stop offset="0.45" stop-color="#6366f1" stop-opacity="0.35" />
+          <stop offset="1" stop-color="#38bdf8" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M-40 330 C 260 180, 520 400, 820 250 S 1180 120, 1260 160 L1260 230 C 1080 200, 900 360, 640 360 S 220 300, -40 410 Z" fill="url(#bgGrad)" />
+    </svg>
+
+    <div class="wrap">
+      <header>
+        <h1 class="rise d1">Meus links</h1>
+        <p class="tagline rise d2">Portfólio, template e redes — tudo num lugar só</p>
+        <div class="handle-row rise d3">
+          <span class="handle"><span class="dot" aria-hidden="true"></span>@evytechgrow</span>
+          <span class="rule" aria-hidden="true"></span>
+        </div>
+      </header>
+
+      <ul class="links">
+        <li class="rise d3">
+          <a class="card-frame" href="https://evellynemanuelly.github.io" target="_blank" rel="noopener noreferrer" aria-label="Portfólio — trajetória, projetos e habilidades (abre em nova aba)">
+            <span class="card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 9h18" />
+                  <circle cx="6.2" cy="6.5" r="0.6" fill="currentColor" stroke="none" />
+                  <circle cx="9.2" cy="6.5" r="0.6" fill="currentColor" stroke="none" />
+                  <path d="M7 14.5h6M7 17.5h9" />
+                </svg>
+              </span>
+              <span class="card-text">
+                <span class="card-title">Portfólio</span>
+                <span class="card-desc">Trajetória, projetos e habilidades</span>
+              </span>
+              <span class="arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17L17 7M9 7h8v8" />
+                </svg>
+              </span>
+            </span>
+          </a>
+        </li>
+
+        <li class="rise d4">
+          <div class="card-frame soon" role="group" aria-label="TechFlow, template no Notion — em breve" aria-disabled="true">
+            <span class="card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
+                  <path d="M3.6 12.4L12 16.6l8.4-4.2" />
+                  <path d="M3.6 16.9L12 21l8.4-4.1" />
+                </svg>
+              </span>
+              <span class="card-text">
+                <span class="card-title">TechFlow <span class="badge">Em breve</span></span>
+                <span class="card-desc">Template no Notion — organização pessoal &amp; profissional para tecnologia</span>
+              </span>
+              <span class="soon-note" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="M12 7.5V12l3 2" />
+                </svg>
+              </span>
+            </span>
+          </div>
+        </li>
+
+        <li class="rise d5">
+          <a class="card-frame" href="https://www.linkedin.com/in/evellynemanuelly/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — conecte-se comigo (abre em nova aba)">
+            <span class="card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M4.98 3.5a2.49 2.49 0 1 1 0 4.98 2.49 2.49 0 0 1 0-4.98zM3 9h4v12H3zM9.5 9h3.8v1.7h.05c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.5c0-1.31-.03-3-1.83-3-1.83 0-2.11 1.43-2.11 2.9V21h-4z" />
+                </svg>
+              </span>
+              <span class="card-text">
+                <span class="card-title">LinkedIn</span>
+                <span class="card-desc">Conecte-se comigo</span>
+              </span>
+              <span class="arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17L17 7M9 7h8v8" />
+                </svg>
+              </span>
+            </span>
+          </a>
+        </li>
+
+        <li class="rise d6">
+          <a class="card-frame" href="https://github.com/EvellynEmanuelly" target="_blank" rel="noopener noreferrer" aria-label="GitHub — meus projetos (abre em nova aba)">
+            <span class="card">
+              <span class="icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8.5 7L3.5 12l5 5" />
+                  <path d="M15.5 7l5 5-5 5" />
+                  <path d="M13.2 4.5l-2.4 15" />
+                </svg>
+              </span>
+              <span class="card-text">
+                <span class="card-title">GitHub</span>
+                <span class="card-desc">Meus projetos</span>
+              </span>
+              <span class="arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17L17 7M9 7h8v8" />
+                </svg>
+              </span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </body>
+</html>
