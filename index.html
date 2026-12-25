@@ -28,14 +28,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Sora:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Archivo:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
 <script>
-  /* tema salvo do visitante; primeira visita abre na versão formal.
-     Roda antes do CSS para a página já nascer no tema certo. */
-  try {
-    document.documentElement.setAttribute("data-theme",
-      localStorage.getItem("evellyn-theme") === "kda" ? "kda" : "formal");
-  } catch (e) {
-    document.documentElement.setAttribute("data-theme", "formal");
-  }
+  /* Tema de abertura, nesta ordem:
+     1) parâmetro na URL — ?tema=kda abre direto na versão K/DA
+        (link da bio do insta tech) e ?tema=formal na formal;
+        o parâmetro vence a preferência salva, mas não a sobrescreve;
+     2) tema salvo do visitante (botão "Mudar tema");
+     3) primeira visita abre na versão formal.
+     Roda antes do CSS para a página já nascer no tema certo,
+     sem flash do tema errado. */
+  (function () {
+    var theme = null;
+    try {
+      var param = new URLSearchParams(window.location.search).get("tema");
+      if (param) {
+        param = param.trim().toLowerCase();
+        if (param === "kda" || param === "formal") theme = param;
+      }
+    } catch (e) { /* sem parâmetro legível: segue para o salvo */ }
+    if (!theme) {
+      try {
+        theme = localStorage.getItem("evellyn-theme") === "kda"
+          ? "kda" : "formal";
+      } catch (e) {
+        theme = "formal";
+      }
+    }
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
 </script>
 <style>
   :root{
