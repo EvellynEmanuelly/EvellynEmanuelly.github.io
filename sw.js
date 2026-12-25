@@ -1,4 +1,4 @@
-const VERSION = "v7";
+const VERSION = "v8";
 const CACHE = "evellyn-portfolio-" + VERSION;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./og-preview.png"];
 self.addEventListener("install", (e) => {
@@ -10,6 +10,10 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
+  // A dashboard compilada em /projetos/ fica fora do cache do portfólio:
+  // sem isso, a navegação do iframe sobrescreveria o index.html em cache
+  // e os dados dela poderiam ser servidos de uma versão antiga.
+  if (new URL(req.url).pathname.includes("/projetos/")) return;
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone();
