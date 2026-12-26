@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Pizzaria MammaMia — demonstração do chatbot</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --vermelho:#c62828;--laranja:#ef6c00;--creme:#fff8f0;--areia:#f7ead9;
+    --texto:#2b2118;--suave:#7a6a5c;--verde:#2e7d32;--borda:#ecdcc8;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--areia);color:var(--texto);
+    min-height:100dvh;display:flex;flex-direction:column;
+  }
+  header{
+    background:linear-gradient(135deg,var(--vermelho),var(--laranja));
+    color:#fff;padding:18px 18px 14px;border-radius:0 0 28px 28px;
+    box-shadow:0 6px 18px rgba(198,40,40,.25);
+  }
+  header .linha{display:flex;align-items:center;gap:12px}
+  header .avatar{
+    width:48px;height:48px;border-radius:50%;flex:none;
+    background:rgba(255,255,255,.22);display:flex;align-items:center;
+    justify-content:center;font-size:26px;
+  }
+  header h1{font-size:1.25rem;margin:0;line-height:1.2}
+  header p{margin:2px 0 0;font-size:.85rem;opacity:.92}
+  .selo{
+    margin-top:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);
+    border-radius:999px;padding:7px 12px;font-size:.78rem;line-height:1.35;
+  }
+  nav.abas{display:flex;gap:8px;padding:14px 16px 4px}
+  nav.abas button{
+    flex:1;border:1px solid var(--borda);background:#fff;color:var(--texto);
+    border-radius:999px;padding:11px 8px;font:inherit;font-weight:700;font-size:.92rem;
+    cursor:pointer;min-height:44px;
+  }
+  nav.abas button[aria-selected="true"]{
+    background:var(--vermelho);border-color:var(--vermelho);color:#fff;
+    box-shadow:0 4px 12px rgba(198,40,40,.3);
+  }
+  nav.abas button:focus-visible,.chip:focus-visible,.enviar:focus-visible,
+  .acao:focus-visible,input:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+  main{flex:1;display:flex;flex-direction:column;min-height:0}
+  section[hidden]{display:none!important}
+  #chat{flex:1;display:flex;flex-direction:column;min-height:0}
+  #mensagens{
+    flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;
+  }
+  .bolha{
+    max-width:86%;padding:12px 14px;border-radius:20px;line-height:1.45;
+    font-size:.97rem;white-space:pre-line;word-wrap:break-word;
+    box-shadow:0 2px 8px rgba(90,55,20,.08);
+  }
+  .bolha.bot{background:#fff;border:1px solid var(--borda);border-bottom-left-radius:6px;align-self:flex-start}
+  .bolha.eu{background:var(--vermelho);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+  .bolha .preco{font-weight:700;color:var(--verde)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 16px 10px}
+  .chip{
+    border:1.5px solid var(--vermelho);color:var(--vermelho);background:#fff;
+    border-radius:999px;padding:9px 14px;font:inherit;font-weight:700;font-size:.9rem;
+    cursor:pointer;min-height:44px;
+  }
+  .chip:active{background:var(--vermelho);color:#fff}
+  .entrada{
+    display:flex;gap:8px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));
+    background:var(--creme);border-top:1px solid var(--borda);
+  }
+  .entrada input{
+    flex:1;min-width:0;border:1.5px solid var(--borda);border-radius:999px;
+    padding:12px 16px;font:inherit;font-size:1rem;background:#fff;color:var(--texto);
+  }
+  .enviar{
+    border:0;border-radius:50%;width:48px;height:48px;flex:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--vermelho),var(--laranja));color:#fff;
+    font-size:1.15rem;display:flex;align-items:center;justify-content:center;
+  }
+  #painel{padding:16px;overflow-y:auto}
+  #painel h2{margin:2px 0 4px;font-size:1.1rem}
+  #painel .nota{color:var(--suave);font-size:.86rem;margin:0 0 14px;line-height:1.45}
+  .pedido{
+    background:#fff;border:1px solid var(--borda);border-radius:20px;
+    padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(90,55,20,.06);
+  }
+  .pedido .topo{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .pedido strong{font-size:1rem}
+  .pedido .valor{font-weight:800;color:var(--verde);white-space:nowrap}
+  .pedido .detalhe{color:var(--suave);font-size:.88rem;margin-top:4px;line-height:1.45;word-wrap:break-word}
+  .pedido .acoes{display:flex;gap:8px;margin-top:12px}
+  .acao{
+    border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;font-size:.88rem;
+    cursor:pointer;min-height:44px;border:1.5px solid var(--borda);background:#fff;color:var(--texto);
+  }
+  .acao.remover{border-color:#e5b4b4;color:var(--vermelho)}
+  .vazio{
+    border:1.5px dashed var(--borda);border-radius:20px;padding:26px 18px;
+    text-align:center;color:var(--suave);background:#fff;line-height:1.5;
+  }
+  .edicao{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .edicao label{font-size:.85rem;font-weight:700;color:var(--suave)}
+  .edicao select,.edicao input{
+    width:100%;border:1.5px solid var(--borda);border-radius:14px;padding:11px 12px;
+    font:inherit;background:#fff;color:var(--texto);
+  }
+  .edicao .acoes{margin-top:2px}
+  .acao.salvar{background:var(--verde);border-color:var(--verde);color:#fff}
+  @media (min-width:700px){
+    body{max-width:520px;margin:0 auto;box-shadow:0 0 40px rgba(90,55,20,.18)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="linha">
+    <div class="avatar" aria-hidden="true">🍕</div>
+    <div>
+      <h1>Pizzaria MammaMia</h1>
+      <p>Chatbot de pedidos</p>
+    </div>
+  </div>
+  <p class="selo"><strong>Demonstração</strong> — o bot real roda no Telegram com API Node/MySQL. Aqui os pedidos ficam salvos só neste aparelho.</p>
+</header>
+
+<nav class="abas" role="tablist" aria-label="Áreas da demonstração">
+  <button type="button" role="tab" id="abaChat" aria-selected="true" aria-controls="chat">💬 Conversa</button>
+  <button type="button" role="tab" id="abaPedidos" aria-selected="false" aria-controls="painel">🧾 Meus pedidos <span id="contagem"></span></button>
+</nav>
+
+<main>
+  <section id="chat" role="tabpanel" aria-labelledby="abaChat">
+    <div id="mensagens" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <div class="entrada">
+      <input id="texto" type="text" autocomplete="off" enterkeyhint="send"
+             placeholder="Digite “menu” para ver o cardápio…" aria-label="Mensagem para o chatbot">
+      <button type="button" class="enviar" id="enviar" aria-label="Enviar mensagem">➤</button>
+    </div>
+  </section>
+
+  <section id="painel" role="tabpanel" aria-labelledby="abaPedidos" hidden>
+    <h2>Pedidos desta demonstração</h2>
+    <p class="nota">Equivale ao que a API REST faz no projeto real (consultar, editar e remover pedidos) — aqui, salvo no seu aparelho.</p>
+    <div id="listaPedidos"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  /* Cardápio único atual (cardapio.json do repositório), usado pelo bot e pela API. */
+  var CARDAPIO = [
+    {codigo:1, nome:"Calabresa", preco:32.00},
+    {codigo:2, nome:"Napolitana", preco:35.00},
+    {codigo:3, nome:"4 Queijos", preco:40.00},
+    {codigo:4, nome:"Margherita", preco:35.00}
+  ];
+  var CHAVE = "mammamia-demo-pedidos-v1";
+  var mensagens = document.getElementById("mensagens");
+  var chips = document.getElementById("chips");
+  var entrada = document.getElementById("texto");
+  var estado = {etapa:"inicio", item:null, endereco:null};
+
+  function preco(v){ return "R$ " + v.toFixed(2).replace(".", ","); }
+  function pizza(codigo){
+    for (var i=0;i<CARDAPIO.length;i++) if (CARDAPIO[i].codigo===codigo) return CARDAPIO[i];
+    return null;
+  }
+
+  /* ---------- pedidos no aparelho (validados) ---------- */
+  function lerPedidos(){
+    try{
+      var bruto = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+      if (!Array.isArray(bruto)) return [];
+      return bruto.filter(function(p){
+        return p && typeof p.id==="number" && pizza(p.item) &&
+               typeof p.endereco==="string" && p.endereco.length>=5 &&
+               p.endereco.length<=200 && typeof p.hora==="string";
+      }).slice(0,50);
+    }catch(e){ return []; }
+  }
+  function gravarPedidos(lista){
+    try{ localStorage.setItem(CHAVE, JSON.stringify(lista)); }catch(e){}
+    atualizarContagem();
+  }
+  function atualizarContagem(){
+    var n = lerPedidos().length;
+    document.getElementById("contagem").textContent = n ? "("+n+")" : "";
+  }
+
+  /* ---------- conversa (mesmo fluxo do bot) ---------- */
+  function bolha(texto, quem){
+    var d = document.createElement("div");
+    d.className = "bolha " + quem;
+    d.textContent = texto;
+    mensagens.appendChild(d);
+    mensagens.scrollTop = mensagens.scrollHeight;
+    return d;
+  }
+  function mostrarChips(opcoes){
+    chips.textContent = "";
+    opcoes.forEach(function(op){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = op.rotulo;
+      b.addEventListener("click", function(){ enviar(op.valor); });
+      chips.appendChild(b);
+    });
+  }
+  function textoMenu(){
+    var emojis = ["1️⃣","2️⃣","3️⃣","4️⃣"];
+    var linhas = ["Olá! 😊 Seja bem-vindo à Pizzaria MammaMia! Escolha o número da pizza:"];
+    CARDAPIO.forEach(function(p){
+      linhas.push(emojis[p.codigo-1] + " - Pizza " + p.nome + " 🍕 " + preco(p.preco));
+    });
+    return linhas.join("\n");
+  }
+  function abrirMenu(){
+    estado = {etapa:"aguardando_item", item:null, endereco:null};
+    bolha(textoMenu(), "bot");
+    mostrarChips(CARDAPIO.map(function(p){
+      return {rotulo: p.codigo + " · " + p.nome, valor: String(p.codigo)};
+    }));
+  }
+  function responder(texto){
+    var t = texto.trim();
+    var baixo = t.toLowerCase();
+
+    if (["oi","olá","ola","menu","/start"].indexOf(baixo) >= 0){ abrirMenu(); return; }
+
+    if (estado.etapa === "aguardando_confirmacao"){
+      if (["s","sim","confirmar","confirmo"].indexOf(baixo) >= 0){
+        var p = pizza(estado.item);
+        var lista = lerPedidos();
+        lista.unshift({
+          id: Date.now(), item: estado.item, endereco: estado.endereco,
+          hora: new Date().toISOString()
+        });
+        gravarPedidos(lista);
+        bolha("Pedido Confirmado! 🎉🍕 Pizza " + p.nome + " a caminho de: " +
+              estado.endereco + " 🚚\nPara um novo pedido, digite “menu”.", "bot");
+        estado = {etapa:"inicio", item:null, endereco:null};
+        mostrarChips([{rotulo:"🍕 Novo pedido", valor:"menu"},
+                      {rotulo:"🧾 Ver meus pedidos", valor:"__pedidos"}]);
+        return;
+      }
+      if (["n","não","nao","corrigir","cancelar"].indexOf(baixo) >= 0){
+        bolha("Sem problema! Vamos recomeçar. 😊", "bot");
+        abrirMenu();
+        return;
+      }
+      bolha("É só confirmar: toque em “Confirmar pedido” ou responda “sim”. Se quiser mudar, responda “não”.", "bot");
+      return;
+    }
+
+    if (estado.etapa === "aguardando_endereco"){
+      if (t.length < 5){
+        bolha("Pode me passar o endereço completo de entrega? 🏠", "bot");
+        return;
+      }
+      estado.endereco = t.slice(0,200);
+      estado.etapa = "aguardando_confirmacao";
+      var pz = pizza(estado.item);
+      bolha("Confere pra mim? 🧾\n🍕 Pizza " + pz.nome + " — " + preco(pz.preco) +
+            "\n🏠 Entrega: " + estado.endereco + "\nPosso confirmar o pedido?", "bot");
+      mostrarChips([{rotulo:"✅ Confirmar pedido", valor:"sim"},
+                    {rotulo:"↩️ Corrigir", valor:"não"}]);
+      return;
+    }
+
+    if (/^\d+$/.test(t) && pizza(parseInt(t,10))){
+      estado.item = parseInt(t,10);
+      estado.etapa = "aguardando_endereco";
+      bolha("Pizza " + pizza(estado.item).nome + " anotada! 🍕 Digite seu endereço para entrega:", "bot");
+      mostrarChips([]);
+      entrada.focus();
+      return;
+    }
+
+    if (estado.etapa === "aguardando_item"){
+      bolha("Não entendi 😅 Escolha o número da pizza no menu ou digite “menu”.", "bot");
+      return;
+    }
+
+    abrirMenu();
+  }
+  function enviar(valor){
+    var texto = (valor != null ? valor : entrada.value).trim();
+    if (!texto) return;
+    if (texto === "__pedidos"){ mostrarPainel(true); return; }
+    bolha(texto, "eu");
+    entrada.value = "";
+    setTimeout(function(){ responder(texto); }, 350);
+  }
+  document.getElementById("enviar").addEventListener("click", function(){ enviar(null); });
+  entrada.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){ e.preventDefault(); enviar(null); }
+  });
+
+  /* ---------- painel de pedidos ---------- */
+  var abaChat = document.getElementById("abaChat");
+  var abaPedidos = document.getElementById("abaPedidos");
+  function mostrarPainel(painel){
+    document.getElementById("chat").hidden = painel;
+    document.getElementById("painel").hidden = !painel;
+    abaChat.setAttribute("aria-selected", String(!painel));
+    abaPedidos.setAttribute("aria-selected", String(painel));
+    if (painel) desenharPedidos();
+  }
+  abaChat.addEventListener("click", function(){ mostrarPainel(false); });
+  abaPedidos.addEventListener("click", function(){ mostrarPainel(true); });
+
+  function desenharPedidos(){
+    var lista = lerPedidos();
+    var caixa = document.getElementById("listaPedidos");
+    caixa.textContent = "";
+    if (!lista.length){
+      var v = document.createElement("div");
+      v.className = "vazio";
+      v.textContent = "Nenhum pedido ainda. 🍕 Faça um na conversa e ele aparece aqui.";
+      caixa.appendChild(v);
+      return;
+    }
+    lista.forEach(function(pedido){
+      var p = pizza(pedido.item);
+      var card = document.createElement("div");
+      card.className = "pedido";
+
+      var topo = document.createElement("div"); topo.className = "topo";
+      var titulo = document.createElement("strong");
+      titulo.textContent = "🍕 Pizza " + p.nome;
+      var valor = document.createElement("span");
+      valor.className = "valor"; valor.textContent = preco(p.preco);
+      topo.appendChild(titulo); topo.appendChild(valor);
+
+      var detalhe = document.createElement("div"); detalhe.className = "detalhe";
+      var quando = new Date(pedido.hora);
+      detalhe.textContent = "🏠 " + pedido.endereco +
+        (isNaN(quando) ? "" : "\n🕐 " + quando.toLocaleString("pt-BR"));
+
+      var acoes = document.createElement("div"); acoes.className = "acoes";
+      var editar = document.createElement("button");
+      editar.type = "button"; editar.className = "acao"; editar.textContent = "✏️ Editar";
+      var remover = document.createElement("button");
+      remover.type = "button"; remover.className = "acao remover"; remover.textContent = "🗑️ Remover";
+      acoes.appendChild(editar); acoes.appendChild(remover);
+
+      card.appendChild(topo); card.appendChild(detalhe); card.appendChild(acoes);
+      caixa.appendChild(card);
+
+      remover.addEventListener("click", function(){
+        gravarPedidos(lerPedidos().filter(function(x){ return x.id !== pedido.id; }));
+        desenharPedidos();
+      });
+      editar.addEventListener("click", function(){
+        if (card.querySelector(".edicao")) return;
+        var form = document.createElement("div"); form.className = "edicao";
+
+        var rotuloPizza = document.createElement("label");
+        rotuloPizza.textContent = "Pizza";
+        var select = document.createElement("select");
+        CARDAPIO.forEach(function(op){
+          var o = document.createElement("option");
+          o.value = String(op.codigo);
+          o.textContent = op.codigo + " · " + op.nome + " — " + preco(op.preco);
+          if (op.codigo === pedido.item) o.selected = true;
+          select.appendChild(o);
+        });
+        rotuloPizza.appendChild(select);
+
+        var rotuloEndereco = document.createElement("label");
+        rotuloEndereco.textContent = "Endereço de entrega";
+        var campo = document.createElement("input");
+        campo.type = "text"; campo.maxLength = 200; campo.value = pedido.endereco;
+        rotuloEndereco.appendChild(campo);
+
+        var botoes = document.createElement("div"); botoes.className = "acoes";
+        var salvar = document.createElement("button");
+        salvar.type = "button"; salvar.className = "acao salvar"; salvar.textContent = "Salvar";
+        var cancelar = document.createElement("button");
+        cancelar.type = "button"; cancelar.className = "acao"; cancelar.textContent = "Cancelar";
+        botoes.appendChild(salvar); botoes.appendChild(cancelar);
+
+        form.appendChild(rotuloPizza); form.appendChild(rotuloEndereco); form.appendChild(botoes);
+        card.appendChild(form);
+        campo.focus();
+
+        cancelar.addEventListener("click", desenharPedidos);
+        salvar.addEventListener("click", function(){
+          var endereco = campo.value.trim();
+          if (endereco.length < 5){ campo.focus(); return; }
+          gravarPedidos(lerPedidos().map(function(x){
+            if (x.id !== pedido.id) return x;
+            return {id:x.id, item:parseInt(select.value,10),
+                    endereco:endereco.slice(0,200), hora:x.hora};
+          }));
+          desenharPedidos();
+        });
+      });
+    });
+  }
+
+  atualizarContagem();
+  abrirMenu();
+})();
+</script>
+</body>
+</html>
