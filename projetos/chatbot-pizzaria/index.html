@@ -163,6 +163,13 @@
   .pedido .selo-status{display:inline-block;margin-top:8px;background:#e8f5e9;color:var(--verde);
     font-size:.74rem;font-weight:800;border-radius:999px;padding:4px 10px}
   .vazio{border-radius:24px}
+
+  .pedido .status-linha{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pedido .etapa{font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 9px;
+    background:var(--areia);color:var(--suave);border:1px solid var(--borda)}
+  .pedido .etapa.ativa{background:var(--verde);border-color:var(--verde);color:#fff}
+  .acao.avancar{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+  .pedido .acoes{flex-wrap:wrap}
   @media (prefers-reduced-motion:reduce){
     .bolha,.chip,.pedido,.digitando i{animation:none}
   }
@@ -195,7 +202,7 @@
 
 <nav class="abas" role="tablist" aria-label="Áreas da demonstração">
   <button type="button" role="tab" id="abaChat" aria-selected="true" aria-controls="chat">💬 Conversa</button>
-  <button type="button" role="tab" id="abaPedidos" aria-selected="false" aria-controls="painel">🧾 Meus pedidos <span id="contagem"></span></button>
+  <button type="button" role="tab" id="abaPedidos" aria-selected="false" aria-controls="painel">🧾 Painel de pedidos <span id="contagem"></span></button>
 </nav>
 
 <main>
@@ -210,8 +217,8 @@
   </section>
 
   <section id="painel" role="tabpanel" aria-labelledby="abaPedidos" hidden>
-    <h2>Pedidos desta demonstração</h2>
-    <p class="nota">Equivale ao que a API REST faz no projeto real (consultar, editar e remover pedidos) — aqui, salvo no seu aparelho.</p>
+    <h2>Painel da pizzaria</h2>
+    <p class="nota">Equivale ao sistema da pizzaria no projeto real (API REST + MySQL): acompanhe o status, avance, edite e remova pedidos — aqui, salvo no seu aparelho.</p>
     <div id="listaPedidos"></div>
   </section>
 </main>
@@ -219,35 +226,74 @@
 <script>
 (function(){
   "use strict";
-  /* Cardápio único atual (cardapio.json do repositório), usado pelo bot e pela API. */
+  /* Mesmo cardápio único do repositório (cardapio.json): bot, API e demo. */
+  var TAXA = 7.00;
   var CARDAPIO = [
-    {codigo:1, nome:"Calabresa", preco:32.00},
-    {codigo:2, nome:"Napolitana", preco:35.00},
-    {codigo:3, nome:"4 Queijos", preco:40.00},
-    {codigo:4, nome:"Margherita", preco:35.00}
+    {codigo:1, nome:"Calabresa", precos:{P:24.00,M:32.00,G:42.00}},
+    {codigo:2, nome:"Napolitana", precos:{P:27.00,M:35.00,G:45.00}},
+    {codigo:3, nome:"4 Queijos", precos:{P:32.00,M:40.00,G:52.00}},
+    {codigo:4, nome:"Margherita", precos:{P:27.00,M:35.00,G:45.00}}
   ];
-  var CHAVE = "mammamia-demo-pedidos-v1";
+  var BEBIDAS = [
+    {codigo:1, nome:"Refrigerante (lata)", preco:6.00},
+    {codigo:2, nome:"Suco natural", preco:9.00},
+    {codigo:3, nome:"Água mineral", preco:4.00}
+  ];
+  var PAGAMENTOS = {pix:"Pix", cartao:"Cartão na entrega", dinheiro:"Dinheiro"};
+  var STATUS = ["recebido","preparando","saiu_para_entrega","entregue"];
+  var ROTULO_STATUS = {recebido:"Recebido", preparando:"Preparando",
+    saiu_para_entrega:"Saiu para entrega", entregue:"Entregue"};
+  var CHAVE = "mammamia-demo-pedidos-v2";
+  var CHAVE_ANTIGA = "mammamia-demo-pedidos-v1";
   var mensagens = document.getElementById("mensagens");
   var chips = document.getElementById("chips");
   var entrada = document.getElementById("texto");
-  var estado = {etapa:"inicio", item:null, endereco:null};
+  var estado = null;
 
-  function preco(v){ return "R$ " + v.toFixed(2).replace(".", ","); }
+  function preco(v){ return "R$ " + Number(v).toFixed(2).replace(".", ","); }
   function pizza(codigo){
     for (var i=0;i<CARDAPIO.length;i++) if (CARDAPIO[i].codigo===codigo) return CARDAPIO[i];
     return null;
   }
+  function bebida(codigo){
+    for (var i=0;i<BEBIDAS.length;i++) if (BEBIDAS[i].codigo===codigo) return BEBIDAS[i];
+    return null;
+  }
+  function calcularTotal(p){
+    var total = pizza(p.item).precos[p.tamanho] * p.quantidade;
+    if (p.bebida) total += bebida(p.bebida).preco;
+    return Math.round((total + TAXA) * 100) / 100;
+  }
+  function novoEstado(){
+    return {etapa:"aguardando_item", item:null, tamanho:null, quantidade:null,
+      bebida:null, endereco:null, pagamento:null, troco_para:null};
+  }
+  estado = novoEstado();
 
-  /* ---------- pedidos no aparelho (validados) ---------- */
+  /* ---------- pedidos no aparelho (validados; migra a v1 da demo) ---------- */
+  function pedidoValido(p){
+    return p && typeof p.id==="number" && typeof p.numero==="number" &&
+      pizza(p.item) && ["P","M","G"].indexOf(p.tamanho)>=0 &&
+      Number.isInteger(p.quantidade) && p.quantidade>=1 && p.quantidade<=10 &&
+      (p.bebida===null || bebida(p.bebida)) &&
+      typeof p.endereco==="string" && p.endereco.length>=5 && p.endereco.length<=200 &&
+      PAGAMENTOS[p.pagamento] &&
+      (p.troco_para===null || (typeof p.troco_para==="number" && p.troco_para>0)) &&
+      STATUS.indexOf(p.status)>=0 && typeof p.hora==="string";
+  }
   function lerPedidos(){
     try{
-      var bruto = JSON.parse(localStorage.getItem(CHAVE) || "[]");
-      if (!Array.isArray(bruto)) return [];
-      return bruto.filter(function(p){
-        return p && typeof p.id==="number" && pizza(p.item) &&
-               typeof p.endereco==="string" && p.endereco.length>=5 &&
-               p.endereco.length<=200 && typeof p.hora==="string";
-      }).slice(0,50);
+      var bruto = JSON.parse(localStorage.getItem(CHAVE) || "null");
+      if (!Array.isArray(bruto)){
+        var antigo = JSON.parse(localStorage.getItem(CHAVE_ANTIGA) || "[]");
+        bruto = (Array.isArray(antigo) ? antigo : []).map(function(p, i){
+          return {id:p.id, numero:1001+i, item:p.item, tamanho:"M", quantidade:1,
+            bebida:null, endereco:p.endereco, pagamento:"pix", troco_para:null,
+            status:"recebido", hora:p.hora};
+        });
+        if (bruto.length) localStorage.setItem(CHAVE, JSON.stringify(bruto));
+      }
+      return bruto.filter(pedidoValido).slice(0,50);
     }catch(e){ return []; }
   }
   function gravarPedidos(lista){
@@ -257,6 +303,11 @@
   function atualizarContagem(){
     var n = lerPedidos().length;
     document.getElementById("contagem").textContent = n ? "("+n+")" : "";
+  }
+  function proximoNumero(){
+    var lista = lerPedidos(), maior = 1000;
+    lista.forEach(function(p){ if (p.numero > maior) maior = p.numero; });
+    return maior + 1;
   }
 
   /* ---------- conversa (mesmo fluxo do bot) ---------- */
@@ -285,10 +336,11 @@
         var nome = document.createElement("span"); nome.className = "nome";
         nome.textContent = "Pizza " + op.pizza.nome;
         var valor = document.createElement("span"); valor.className = "valor";
-        valor.textContent = preco(op.pizza.preco);
+        valor.textContent = "P " + preco(op.pizza.precos.P) + " · M " +
+          preco(op.pizza.precos.M) + " · G " + preco(op.pizza.precos.G);
         info.appendChild(nome); info.appendChild(valor);
         b.appendChild(num); b.appendChild(info);
-        b.setAttribute("aria-label", "Pedir pizza " + op.pizza.nome + ", " + preco(op.pizza.preco));
+        b.setAttribute("aria-label", "Pedir pizza " + op.pizza.nome);
       } else {
         b.className = "chip"; b.textContent = op.rotulo;
       }
@@ -300,69 +352,192 @@
     var emojis = ["1️⃣","2️⃣","3️⃣","4️⃣"];
     var linhas = ["Olá! 😊 Que bom te ver na Pizzaria MammaMia! Escolha o número da pizza:"];
     CARDAPIO.forEach(function(p){
-      linhas.push(emojis[p.codigo-1] + " - Pizza " + p.nome + " 🍕 " + preco(p.preco));
+      linhas.push(emojis[p.codigo-1] + " - Pizza " + p.nome + " 🍕 P " +
+        preco(p.precos.P) + " · M " + preco(p.precos.M) + " · G " + preco(p.precos.G));
     });
+    linhas.push("Taxa de entrega: " + preco(TAXA));
     return linhas.join("\n");
   }
   function abrirMenu(){
-    estado = {etapa:"aguardando_item", item:null, endereco:null};
+    estado = novoEstado();
     bolha(textoMenu(), "bot");
     mostrarChips(CARDAPIO.map(function(p){
-      return {rotulo: p.codigo + " · " + p.nome, valor: String(p.codigo), pizza: p};
+      return {valor: String(p.codigo), pizza: p};
     }));
+  }
+  function textoResumo(){
+    var p = pizza(estado.item);
+    var linhas = ["Confere pra mim? 🧾",
+      "🍕 " + estado.quantidade + "x Pizza " + p.nome + " (" + estado.tamanho + ") — " +
+        preco(p.precos[estado.tamanho] * estado.quantidade)];
+    if (estado.bebida){
+      var b = bebida(estado.bebida);
+      linhas.push("🥤 " + b.nome + " — " + preco(b.preco));
+    }
+    linhas.push("🚚 Taxa de entrega — " + preco(TAXA));
+    linhas.push("🏠 Entrega: " + estado.endereco);
+    var pag = PAGAMENTOS[estado.pagamento];
+    if (estado.pagamento === "dinheiro") pag += " (troco para " + preco(estado.troco_para) + ")";
+    linhas.push("💳 Pagamento: " + pag);
+    linhas.push("💰 Total: " + preco(calcularTotal(estado)));
+    linhas.push("Posso confirmar o pedido?");
+    return linhas.join("\n");
+  }
+  function pedirConfirmacao(){
+    estado.etapa = "aguardando_confirmacao";
+    bolha(textoResumo(), "bot");
+    mostrarChips([{rotulo:"✅ Confirmar pedido", valor:"sim"},
+                  {rotulo:"↩️ Cancelar e recomeçar", valor:"não"}]);
   }
   function responder(texto){
     var t = texto.trim();
     var baixo = t.toLowerCase();
 
-    if (["oi","olá","ola","menu","/start"].indexOf(baixo) >= 0){ abrirMenu(); return; }
+    if (["oi","olá","ola","menu","/start","cancelar"].indexOf(baixo) >= 0){ abrirMenu(); return; }
 
-    if (estado.etapa === "aguardando_confirmacao"){
-      if (["s","sim","confirmar","confirmo"].indexOf(baixo) >= 0){
-        var p = pizza(estado.item);
-        var lista = lerPedidos();
-        lista.unshift({
-          id: Date.now(), item: estado.item, endereco: estado.endereco,
-          hora: new Date().toISOString()
-        });
-        gravarPedidos(lista);
-        bolha("Pedido Confirmado! 🎉🍕 Pizza " + p.nome + " a caminho de: " +
-              estado.endereco + " 🚚\nPara um novo pedido, digite “menu”.", "bot");
-        estado = {etapa:"inicio", item:null, endereco:null};
-        mostrarChips([{rotulo:"🍕 Novo pedido", valor:"menu"},
-                      {rotulo:"🧾 Ver meus pedidos", valor:"__pedidos"}]);
-        return;
+    if (estado.etapa === "aguardando_tamanho"){
+      var tamanho = t.toUpperCase();
+      if (["P","M","G"].indexOf(tamanho) < 0){
+        bolha("Qual tamanho? Toque em P, M ou G 🍕", "bot"); return;
       }
-      if (["n","não","nao","corrigir","cancelar"].indexOf(baixo) >= 0){
-        bolha("Sem problema! Vamos recomeçar. 😊", "bot");
-        abrirMenu();
-        return;
+      estado.tamanho = tamanho;
+      estado.etapa = "aguardando_quantidade";
+      bolha("Quantas pizzas? 🔢", "bot");
+      mostrarChips([1,2,3,4].map(function(n){
+        return {rotulo: n + (n===1 ? " pizza" : " pizzas"), valor: String(n)};
+      }));
+      return;
+    }
+
+    if (estado.etapa === "aguardando_quantidade"){
+      var q = parseInt(t, 10);
+      if (!/^\d+$/.test(t) || q < 1 || q > 10){
+        bolha("Quantas pizzas? Responda um número de 1 a 10 🔢", "bot"); return;
       }
-      bolha("É só confirmar: toque em “Confirmar pedido” ou responda “sim”. Se quiser mudar, responda “não”.", "bot");
+      estado.quantidade = q;
+      estado.etapa = "aguardando_bebida";
+      var linhas = ["Quer uma bebida? 🥤"];
+      BEBIDAS.forEach(function(b){
+        linhas.push(b.codigo + " - " + b.nome + " " + preco(b.preco));
+      });
+      linhas.push("0 - Sem bebida");
+      bolha(linhas.join("\n"), "bot");
+      mostrarChips(BEBIDAS.map(function(b){
+        return {rotulo: b.nome + " · " + preco(b.preco), valor: String(b.codigo)};
+      }).concat([{rotulo:"Sem bebida", valor:"0"}]));
+      return;
+    }
+
+    if (estado.etapa === "aguardando_bebida"){
+      if (t === "0" || ["não","nao","sem","nenhuma"].indexOf(baixo) >= 0){
+        estado.bebida = null;
+      } else if (/^\d+$/.test(t) && bebida(parseInt(t,10))){
+        estado.bebida = parseInt(t,10);
+      } else {
+        bolha("Escolha a bebida ou toque em “Sem bebida” 🥤", "bot"); return;
+      }
+      estado.etapa = "aguardando_endereco";
+      bolha("Digite seu endereço para entrega: 🏠", "bot");
+      mostrarChips([]);
+      entrada.focus();
       return;
     }
 
     if (estado.etapa === "aguardando_endereco"){
       if (t.length < 5){
-        bolha("Pode me passar o endereço completo de entrega? 🏠", "bot");
-        return;
+        bolha("Pode me passar o endereço completo de entrega? 🏠", "bot"); return;
       }
       estado.endereco = t.slice(0,200);
-      estado.etapa = "aguardando_confirmacao";
-      var pz = pizza(estado.item);
-      bolha("Confere pra mim? 🧾\n🍕 Pizza " + pz.nome + " — " + preco(pz.preco) +
-            "\n🏠 Entrega: " + estado.endereco + "\nPosso confirmar o pedido?", "bot");
-      mostrarChips([{rotulo:"✅ Confirmar pedido", valor:"sim"},
-                    {rotulo:"↩️ Corrigir", valor:"não"}]);
+      estado.etapa = "aguardando_pagamento";
+      bolha("Como você quer pagar? 💳\n1 - Pix\n2 - Cartão na entrega\n3 - Dinheiro", "bot");
+      mostrarChips([{rotulo:"💠 Pix", valor:"1"},
+                    {rotulo:"💳 Cartão na entrega", valor:"2"},
+                    {rotulo:"💵 Dinheiro", valor:"3"}]);
+      return;
+    }
+
+    if (estado.etapa === "aguardando_pagamento"){
+      var opcoes = {"1":"pix","pix":"pix","2":"cartao","cartão":"cartao",
+                    "cartao":"cartao","3":"dinheiro","dinheiro":"dinheiro"};
+      var pagamento = opcoes[baixo];
+      if (!pagamento){
+        bolha("Escolha: Pix, cartão na entrega ou dinheiro 💳", "bot"); return;
+      }
+      estado.pagamento = pagamento;
+      if (pagamento === "dinheiro"){
+        estado.etapa = "aguardando_troco";
+        bolha("O total é " + preco(calcularTotal(estado)) +
+              ". Vai pagar com quanto? (para o troco) 💵", "bot");
+        mostrarChips([50,100,150,200].map(function(v){
+          return {rotulo: preco(v), valor: String(v)};
+        }));
+        return;
+      }
+      estado.troco_para = null;
+      pedirConfirmacao();
+      return;
+    }
+
+    if (estado.etapa === "aguardando_troco"){
+      var valor = parseFloat(t.replace(/[^\d,]/g, "").replace(",", "."));
+      var total = calcularTotal(estado);
+      if (!isFinite(valor) || valor <= 0){
+        bolha("Me diga o valor em dinheiro, por exemplo: 50 💵", "bot"); return;
+      }
+      if (valor < total){
+        bolha("Esse valor é menor que o total (" + preco(total) +
+              "). Vai pagar com quanto? 💵", "bot"); return;
+      }
+      estado.troco_para = Math.round(valor * 100) / 100;
+      pedirConfirmacao();
+      return;
+    }
+
+    if (estado.etapa === "aguardando_confirmacao"){
+      if (["não","nao","n","corrigir"].indexOf(baixo) >= 0){
+        bolha("Sem problema! Vamos recomeçar. 😊", "bot");
+        abrirMenu();
+        return;
+      }
+      if (["sim","s","confirmar","confirmo"].indexOf(baixo) < 0){
+        bolha("É só tocar em “Confirmar pedido” ou responder “sim”. Se quiser mudar, responda “não”.", "bot");
+        return;
+      }
+      var numero = proximoNumero();
+      var pedido = {id: Date.now(), numero: numero, item: estado.item,
+        tamanho: estado.tamanho, quantidade: estado.quantidade,
+        bebida: estado.bebida, endereco: estado.endereco,
+        pagamento: estado.pagamento, troco_para: estado.troco_para,
+        status: "recebido", hora: new Date().toISOString()};
+      var lista = lerPedidos();
+      lista.unshift(pedido);
+      gravarPedidos(lista);
+      var p = pizza(pedido.item);
+      var troco = pedido.pagamento === "dinheiro"
+        ? " (troco de " + preco(pedido.troco_para - calcularTotal(pedido)) + ")" : "";
+      bolha("Pedido nº " + numero + " confirmado! 🎉🍕\n" +
+            pedido.quantidade + "x Pizza " + p.nome + " (" + pedido.tamanho + ")" +
+            " a caminho de: " + pedido.endereco + " 🚚\n" +
+            "Pagamento: " + PAGAMENTOS[pedido.pagamento] + troco +
+            " · Total: " + preco(calcularTotal(pedido)) + "\n" +
+            "Status: " + ROTULO_STATUS.recebido + " ✅\n" +
+            "Acompanhe no painel de pedidos. Para um novo pedido, digite “menu”.", "bot");
+      estado = novoEstado();
+      mostrarChips([{rotulo:"🍕 Novo pedido", valor:"menu"},
+                    {rotulo:"🧾 Ver painel de pedidos", valor:"__pedidos"}]);
       return;
     }
 
     if (/^\d+$/.test(t) && pizza(parseInt(t,10))){
       estado.item = parseInt(t,10);
-      estado.etapa = "aguardando_endereco";
-      bolha("Pizza " + pizza(estado.item).nome + " anotada! 🍕 Digite seu endereço para entrega:", "bot");
-      mostrarChips([]);
-      entrada.focus();
+      estado.etapa = "aguardando_tamanho";
+      var pz = pizza(estado.item);
+      bolha("Pizza " + pz.nome + " anotada! 🍕 Qual tamanho?\nP " +
+            preco(pz.precos.P) + " · M " + preco(pz.precos.M) +
+            " · G " + preco(pz.precos.G), "bot");
+      mostrarChips(["P","M","G"].map(function(tm){
+        return {rotulo: tm + " · " + preco(pz.precos[tm]), valor: tm};
+      }));
       return;
     }
 
@@ -395,7 +570,7 @@
     if (e.key === "Enter"){ e.preventDefault(); enviar(null); }
   });
 
-  /* ---------- painel de pedidos ---------- */
+  /* ---------- painel da pizzaria ---------- */
   var abaChat = document.getElementById("abaChat");
   var abaPedidos = document.getElementById("abaPedidos");
   function mostrarPainel(painel){
@@ -407,6 +582,17 @@
   }
   abaChat.addEventListener("click", function(){ mostrarPainel(false); });
   abaPedidos.addEventListener("click", function(){ mostrarPainel(true); });
+
+  function atualizarPedido(id, mudancas){
+    gravarPedidos(lerPedidos().map(function(x){
+      if (x.id !== id) return x;
+      var novo = {};
+      for (var k in x) novo[k] = x[k];
+      for (var m in mudancas) novo[m] = mudancas[m];
+      return novo;
+    }));
+    desenharPedidos();
+  }
 
   function desenharPedidos(){
     var lista = lerPedidos();
@@ -421,33 +607,58 @@
     }
     lista.forEach(function(pedido){
       var p = pizza(pedido.item);
+      var total = calcularTotal(pedido);
       var card = document.createElement("div");
       card.className = "pedido";
 
       var topo = document.createElement("div"); topo.className = "topo";
       var titulo = document.createElement("strong");
-      titulo.textContent = "🍕 Pizza " + p.nome;
+      titulo.textContent = "Pedido nº " + pedido.numero + " · 🍕 " +
+        pedido.quantidade + "x " + p.nome + " (" + pedido.tamanho + ")";
       var valor = document.createElement("span");
-      valor.className = "valor"; valor.textContent = preco(p.preco);
+      valor.className = "valor"; valor.textContent = preco(total);
       topo.appendChild(titulo); topo.appendChild(valor);
 
       var detalhe = document.createElement("div"); detalhe.className = "detalhe";
       var quando = new Date(pedido.hora);
-      detalhe.textContent = "🏠 " + pedido.endereco +
+      var pag = PAGAMENTOS[pedido.pagamento];
+      if (pedido.pagamento === "dinheiro" && pedido.troco_para != null){
+        pag += " (troco para " + preco(pedido.troco_para) + ")";
+      }
+      detalhe.textContent =
+        (pedido.bebida ? "🥤 " + bebida(pedido.bebida).nome + "\n" : "") +
+        "🏠 " + pedido.endereco + "\n💳 " + pag +
+        " · taxa " + preco(TAXA) +
         (isNaN(quando) ? "" : "\n🕐 " + quando.toLocaleString("pt-BR"));
 
+      var linhaStatus = document.createElement("div");
+      linhaStatus.className = "status-linha";
+      var indiceAtual = STATUS.indexOf(pedido.status);
+      STATUS.forEach(function(st, i){
+        var etapa = document.createElement("span");
+        etapa.className = "etapa" + (i <= indiceAtual ? " ativa" : "");
+        etapa.textContent = ROTULO_STATUS[st];
+        linhaStatus.appendChild(etapa);
+      });
+
       var acoes = document.createElement("div"); acoes.className = "acoes";
+      if (indiceAtual < STATUS.length - 1){
+        var avancar = document.createElement("button");
+        avancar.type = "button"; avancar.className = "acao avancar";
+        avancar.textContent = "▶ " + ROTULO_STATUS[STATUS[indiceAtual + 1]];
+        avancar.addEventListener("click", function(){
+          atualizarPedido(pedido.id, {status: STATUS[indiceAtual + 1]});
+        });
+        acoes.appendChild(avancar);
+      }
       var editar = document.createElement("button");
       editar.type = "button"; editar.className = "acao"; editar.textContent = "✏️ Editar";
       var remover = document.createElement("button");
       remover.type = "button"; remover.className = "acao remover"; remover.textContent = "🗑️ Remover";
       acoes.appendChild(editar); acoes.appendChild(remover);
 
-      var seloStatus = document.createElement("span");
-      seloStatus.className = "selo-status";
-      seloStatus.textContent = "✓ Pedido confirmado";
       card.appendChild(topo); card.appendChild(detalhe);
-      card.appendChild(seloStatus); card.appendChild(acoes);
+      card.appendChild(linhaStatus); card.appendChild(acoes);
       caixa.appendChild(card);
 
       remover.addEventListener("click", function(){
@@ -458,23 +669,52 @@
         if (card.querySelector(".edicao")) return;
         var form = document.createElement("div"); form.className = "edicao";
 
-        var rotuloPizza = document.createElement("label");
-        rotuloPizza.textContent = "Pizza";
-        var select = document.createElement("select");
-        CARDAPIO.forEach(function(op){
-          var o = document.createElement("option");
-          o.value = String(op.codigo);
-          o.textContent = op.codigo + " · " + op.nome + " — " + preco(op.preco);
-          if (op.codigo === pedido.item) o.selected = true;
-          select.appendChild(o);
-        });
-        rotuloPizza.appendChild(select);
+        function campoSelecao(rotulo, opcoes, atual){
+          var label = document.createElement("label");
+          label.textContent = rotulo;
+          var select = document.createElement("select");
+          opcoes.forEach(function(op){
+            var o = document.createElement("option");
+            o.value = String(op.valor); o.textContent = op.texto;
+            if (String(op.valor) === String(atual)) o.selected = true;
+            select.appendChild(o);
+          });
+          label.appendChild(select);
+          form.appendChild(label);
+          return select;
+        }
+        var selPizza = campoSelecao("Pizza", CARDAPIO.map(function(op){
+          return {valor: op.codigo, texto: op.codigo + " · " + op.nome};
+        }), pedido.item);
+        var selTamanho = campoSelecao("Tamanho", ["P","M","G"].map(function(tm){
+          return {valor: tm, texto: tm};
+        }), pedido.tamanho);
+        var selQtd = campoSelecao("Quantidade", [1,2,3,4,5,6,7,8,9,10].map(function(n){
+          return {valor: n, texto: String(n)};
+        }), pedido.quantidade);
+        var selBebida = campoSelecao("Bebida",
+          [{valor: 0, texto: "Sem bebida"}].concat(BEBIDAS.map(function(b){
+            return {valor: b.codigo, texto: b.nome + " — " + preco(b.preco)};
+          })), pedido.bebida || 0);
+        var selPagamento = campoSelecao("Pagamento",
+          Object.keys(PAGAMENTOS).map(function(chave){
+            return {valor: chave, texto: PAGAMENTOS[chave]};
+          }), pedido.pagamento);
+
+        var rotuloTroco = document.createElement("label");
+        rotuloTroco.textContent = "Troco para (só dinheiro)";
+        var campoTroco = document.createElement("input");
+        campoTroco.type = "number"; campoTroco.min = "0"; campoTroco.step = "0.01";
+        campoTroco.value = pedido.troco_para != null ? pedido.troco_para : "";
+        rotuloTroco.appendChild(campoTroco);
+        form.appendChild(rotuloTroco);
 
         var rotuloEndereco = document.createElement("label");
         rotuloEndereco.textContent = "Endereço de entrega";
         var campo = document.createElement("input");
         campo.type = "text"; campo.maxLength = 200; campo.value = pedido.endereco;
         rotuloEndereco.appendChild(campo);
+        form.appendChild(rotuloEndereco);
 
         var botoes = document.createElement("div"); botoes.className = "acoes";
         var salvar = document.createElement("button");
@@ -482,8 +722,7 @@
         var cancelar = document.createElement("button");
         cancelar.type = "button"; cancelar.className = "acao"; cancelar.textContent = "Cancelar";
         botoes.appendChild(salvar); botoes.appendChild(cancelar);
-
-        form.appendChild(rotuloPizza); form.appendChild(rotuloEndereco); form.appendChild(botoes);
+        form.appendChild(botoes);
         card.appendChild(form);
         campo.focus();
 
@@ -491,12 +730,21 @@
         salvar.addEventListener("click", function(){
           var endereco = campo.value.trim();
           if (endereco.length < 5){ campo.focus(); return; }
-          gravarPedidos(lerPedidos().map(function(x){
-            if (x.id !== pedido.id) return x;
-            return {id:x.id, item:parseInt(select.value,10),
-                    endereco:endereco.slice(0,200), hora:x.hora};
-          }));
-          desenharPedidos();
+          var mudancas = {
+            item: parseInt(selPizza.value,10), tamanho: selTamanho.value,
+            quantidade: parseInt(selQtd.value,10),
+            bebida: parseInt(selBebida.value,10) || null,
+            pagamento: selPagamento.value, endereco: endereco.slice(0,200),
+            troco_para: null
+          };
+          if (mudancas.pagamento === "dinheiro"){
+            var troco = parseFloat(campoTroco.value);
+            if (!isFinite(troco) || troco < calcularTotal(mudancas)){
+              campoTroco.focus(); return;
+            }
+            mudancas.troco_para = Math.round(troco * 100) / 100;
+          }
+          atualizarPedido(pedido.id, mudancas);
         });
       });
     });
