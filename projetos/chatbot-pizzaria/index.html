@@ -37,7 +37,7 @@
   }
   nav.abas{display:flex;gap:8px;padding:14px 16px 4px}
   nav.abas button{
-    flex:1;border:1px solid var(--borda);background:#fff;color:var(--texto);
+    flex:1;padding-left:4px;padding-right:4px;font-size:.84rem;border:1px solid var(--borda);background:#fff;color:var(--texto);
     border-radius:999px;padding:11px 8px;font:inherit;font-weight:700;font-size:.92rem;
     cursor:pointer;min-height:44px;
   }
@@ -81,9 +81,9 @@
     background:linear-gradient(135deg,var(--vermelho),var(--laranja));color:#fff;
     font-size:1.15rem;display:flex;align-items:center;justify-content:center;
   }
-  #painel{padding:16px;overflow-y:auto}
-  #painel h2{margin:2px 0 4px;font-size:1.1rem}
-  #painel .nota{color:var(--suave);font-size:.86rem;margin:0 0 14px;line-height:1.45}
+  .painel{padding:16px;overflow-y:auto}
+  .painel h2{margin:2px 0 4px;font-size:1.1rem}
+  .painel .nota{color:var(--suave);font-size:.86rem;margin:0 0 14px;line-height:1.45}
   .pedido{
     background:#fff;border:1px solid var(--borda);border-radius:20px;
     padding:14px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(90,55,20,.06);
@@ -170,13 +170,24 @@
   .pedido .etapa.ativa{background:var(--verde);border-color:var(--verde);color:#fff}
   .acao.avancar{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
   .pedido .acoes{flex-wrap:wrap}
+  .pedido .valores{margin-top:10px;border-top:1px dashed var(--borda);padding-top:9px;
+    font-size:.9rem;line-height:1.65}
+  .pedido .valores .linha-valor{display:flex;justify-content:space-between;gap:12px}
+  .pedido .valores .total{font-weight:800;color:var(--verde);font-size:1rem}
+  .pedido .previsao{margin-top:10px;background:#fff3e0;border:1px solid #ffe0b2;
+    border-radius:14px;padding:10px 12px;font-size:.9rem;line-height:1.45}
+  .pedido .controle-pizzaria{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .pedido .controle-pizzaria label{flex:1;min-width:130px;font-size:.82rem;font-weight:700;color:var(--suave)}
+  .pedido .controle-pizzaria select{width:100%;margin-top:5px;border:1.5px solid var(--borda);
+    border-radius:14px;padding:10px;font:inherit;background:#fff;color:var(--texto);min-height:44px}
   @media (prefers-reduced-motion:reduce){
     .bolha,.chip,.pedido,.digitando i{animation:none}
   }
   @media (prefers-color-scheme:dark){
     :root{--creme:#241a12;--areia:#1a120c;--texto:#f5e9dc;--suave:#c4ab93;--borda:#453322;--verde:#81c784}
     nav.abas button,.chip,.chip.pizza,.pedido,.vazio,.acao,.entrada input,
-    .edicao select,.edicao input{background:#2b1e13;color:var(--texto)}
+    .edicao select,.edicao input,.pedido .controle-pizzaria select{background:#2b1e13;color:var(--texto)}
+    .pedido .previsao{background:#3a2a16;border-color:#5a4122}
     .bolha.bot{background:#2b1e13}
     .bolha.bot::before{background:#2b1e13}
     .acao.remover{border-color:#7a3a3a;color:#ffab91}
@@ -202,7 +213,8 @@
 
 <nav class="abas" role="tablist" aria-label="Áreas da demonstração">
   <button type="button" role="tab" id="abaChat" aria-selected="true" aria-controls="chat">💬 Conversa</button>
-  <button type="button" role="tab" id="abaPedidos" aria-selected="false" aria-controls="painel">🧾 Painel de pedidos <span id="contagem"></span></button>
+  <button type="button" role="tab" id="abaCliente" aria-selected="false" aria-controls="cliente">🧾 Meus pedidos <span id="contagem"></span></button>
+  <button type="button" role="tab" id="abaPizzaria" aria-selected="false" aria-controls="pizzaria">🍕 Pizzaria</button>
 </nav>
 
 <main>
@@ -216,10 +228,16 @@
     </div>
   </section>
 
-  <section id="painel" role="tabpanel" aria-labelledby="abaPedidos" hidden>
+  <section id="cliente" class="painel" role="tabpanel" aria-labelledby="abaCliente" hidden>
+    <h2>Meus pedidos</h2>
+    <p class="nota">Área do cliente: acompanhe o status e a previsão de entrega dos seus pedidos, com o frete detalhado.</p>
+    <div id="listaCliente"></div>
+  </section>
+
+  <section id="pizzaria" class="painel" role="tabpanel" aria-labelledby="abaPizzaria" hidden>
     <h2>Painel da pizzaria</h2>
-    <p class="nota">Equivale ao sistema da pizzaria no projeto real (API REST + MySQL): acompanhe o status, avance, edite e remova pedidos — aqui, salvo no seu aparelho.</p>
-    <div id="listaPedidos"></div>
+    <p class="nota">Área da pizzaria (no projeto real, API REST + MySQL): acompanhe todos os pedidos, coloque/avance o status, defina o tempo de entrega e veja o frete cobrado — aqui, salvo no seu aparelho.</p>
+    <div id="listaPizzaria"></div>
   </section>
 </main>
 
@@ -227,7 +245,8 @@
 (function(){
   "use strict";
   /* Mesmo cardápio único do repositório (cardapio.json): bot, API e demo. */
-  var TAXA = 7.00;
+  var TAXA = 7.00; /* frete cobrado do cliente */
+  var TEMPO_PADRAO = 45; /* minutos; a pizzaria pode mudar por pedido */
   var CARDAPIO = [
     {codigo:1, nome:"Calabresa", precos:{P:24.00,M:32.00,G:42.00}},
     {codigo:2, nome:"Napolitana", precos:{P:27.00,M:35.00,G:45.00}},
@@ -274,11 +293,27 @@
     var nomes = item.sabores.map(function(c){ return pizza(c).nome; });
     return nomes.join(" / ") + (nomes.length === 2 ? " (meio a meio)" : "");
   }
+  function calcularSubtotal(p){
+    var subtotal = 0;
+    p.itens.forEach(function(i){ subtotal += precoPizza(i.sabores, i.tamanho) * i.quantidade; });
+    if (p.bebida) subtotal += bebida(p.bebida).preco;
+    return Math.round(subtotal * 100) / 100;
+  }
+  function freteDe(p){ return typeof p.frete === "number" ? p.frete : TAXA; }
   function calcularTotal(p){
-    var total = TAXA;
-    p.itens.forEach(function(i){ total += precoPizza(i.sabores, i.tamanho) * i.quantidade; });
-    if (p.bebida) total += bebida(p.bebida).preco;
-    return Math.round(total * 100) / 100;
+    return Math.round((calcularSubtotal(p) + freteDe(p)) * 100) / 100;
+  }
+  function tempoDe(p){
+    return Number.isInteger(p.tempo_entrega_min) ? p.tempo_entrega_min : TEMPO_PADRAO;
+  }
+  function textoPrevisao(p){
+    if (p.status === "entregue") return "✅ Pedido entregue. Bom apetite!";
+    var tempo = tempoDe(p);
+    var inicio = new Date(p.hora);
+    var chegada = isNaN(inicio) ? null : new Date(inicio.getTime() + tempo * 60000);
+    return "🛵 Previsão de entrega: até " + tempo + " min" +
+      (chegada ? " (por volta das " +
+        chegada.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) + ")" : "");
   }
   function novoEstado(){
     return {etapa:"aguardando_item", itens:[], atual:null,
@@ -301,7 +336,11 @@
       typeof p.endereco==="string" && p.endereco.length>=5 && p.endereco.length<=200 &&
       PAGAMENTOS[p.pagamento] &&
       (p.troco_para===null || (typeof p.troco_para==="number" && p.troco_para>0)) &&
-      STATUS.indexOf(p.status)>=0 && typeof p.hora==="string";
+      STATUS.indexOf(p.status)>=0 && typeof p.hora==="string" &&
+      (p.frete===undefined || (typeof p.frete==="number" && p.frete>=0)) &&
+      (p.tempo_entrega_min===undefined ||
+        (Number.isInteger(p.tempo_entrega_min) && p.tempo_entrega_min>=5 &&
+         p.tempo_entrega_min<=240));
   }
   function lerPedidos(){
     try{
@@ -326,7 +365,11 @@
         }
         if (bruto.length) localStorage.setItem(CHAVE, JSON.stringify(bruto));
       }
-      return bruto.filter(pedidoValido).slice(0,50);
+      return bruto.filter(pedidoValido).slice(0,50).map(function(p){
+        if (typeof p.frete !== "number") p.frete = TAXA;
+        if (!Number.isInteger(p.tempo_entrega_min)) p.tempo_entrega_min = TEMPO_PADRAO;
+        return p;
+      });
     }catch(e){ return []; }
   }
   function gravarPedidos(lista){
@@ -388,7 +431,8 @@
       linhas.push(emojis[p.codigo-1] + " - Pizza " + p.nome + " 🍕 P " +
         preco(p.precos.P) + " · M " + preco(p.precos.M) + " · G " + preco(p.precos.G));
     });
-    linhas.push("Taxa de entrega: " + preco(TAXA) + " · Meio a meio: preço pelo sabor mais caro");
+    linhas.push("Frete (taxa de entrega): " + preco(TAXA) + " · Meio a meio: preço pelo sabor mais caro");
+    linhas.push("Tempo estimado de entrega: até " + TEMPO_PADRAO + " min (a pizzaria confirma no painel)");
     return linhas.join("\n");
   }
   function abrirMenu(){
@@ -408,12 +452,14 @@
       var b = bebida(estado.bebida);
       linhas.push("🥤 " + b.nome + " — " + preco(b.preco));
     }
-    linhas.push("🚚 Taxa de entrega — " + preco(TAXA));
+    linhas.push("🧾 Subtotal — " + preco(calcularSubtotal(estado)));
+    linhas.push("🚚 Frete (taxa de entrega) — " + preco(TAXA));
     linhas.push("🏠 Entrega: " + estado.endereco);
     var pag = PAGAMENTOS[estado.pagamento];
     if (estado.pagamento === "dinheiro") pag += " (troco para " + preco(estado.troco_para) + ")";
     linhas.push("💳 Pagamento: " + pag);
-    linhas.push("💰 Total: " + preco(calcularTotal(estado)));
+    linhas.push("💰 Total (subtotal + frete): " + preco(calcularTotal(estado)));
+    linhas.push("🛵 Tempo estimado de entrega: até " + TEMPO_PADRAO + " min");
     linhas.push("Posso confirmar o pedido?");
     return linhas.join("\n");
   }
@@ -605,6 +651,7 @@
       var pedido = {id: Date.now(), numero: numero, itens: estado.itens,
         bebida: estado.bebida, endereco: estado.endereco,
         pagamento: estado.pagamento, troco_para: estado.troco_para,
+        frete: TAXA, tempo_entrega_min: TEMPO_PADRAO,
         status: "recebido", hora: new Date().toISOString()};
       var lista = lerPedidos();
       lista.unshift(pedido);
@@ -617,13 +664,16 @@
       bolha("Pedido nº " + numero + " confirmado! 🎉🍕\n" +
             resumoItens +
             " a caminho de: " + pedido.endereco + " 🚚\n" +
-            "Pagamento: " + PAGAMENTOS[pedido.pagamento] + troco +
+            "Pagamento: " + PAGAMENTOS[pedido.pagamento] + troco + "\n" +
+            "Subtotal: " + preco(calcularSubtotal(pedido)) +
+            " · Frete: " + preco(pedido.frete) +
             " · Total: " + preco(calcularTotal(pedido)) + "\n" +
+            textoPrevisao(pedido) + "\n" +
             "Status: " + ROTULO_STATUS.recebido + " ✅\n" +
-            "Acompanhe no painel de pedidos. Para um novo pedido, digite “menu”.", "bot");
+            "Acompanhe em “Meus pedidos”. Para um novo pedido, digite “menu”.", "bot");
       estado = novoEstado();
       mostrarChips([{rotulo:"🍕 Novo pedido", valor:"menu"},
-                    {rotulo:"🧾 Ver painel de pedidos", valor:"__pedidos"}]);
+                    {rotulo:"🧾 Ver meus pedidos", valor:"__pedidos"}]);
       return;
     }
 
@@ -647,7 +697,7 @@
   function enviar(valor){
     var texto = (valor != null ? valor : entrada.value).trim();
     if (!texto) return;
-    if (texto === "__pedidos"){ mostrarPainel(true); return; }
+    if (texto === "__pedidos"){ mostrarArea("cliente"); return; }
     bolha(texto, "eu");
     entrada.value = "";
     var digitando = document.createElement("div");
@@ -666,18 +716,23 @@
     if (e.key === "Enter"){ e.preventDefault(); enviar(null); }
   });
 
-  /* ---------- painel da pizzaria ---------- */
+  /* ---------- áreas: cliente x pizzaria ---------- */
   var abaChat = document.getElementById("abaChat");
-  var abaPedidos = document.getElementById("abaPedidos");
-  function mostrarPainel(painel){
-    document.getElementById("chat").hidden = painel;
-    document.getElementById("painel").hidden = !painel;
-    abaChat.setAttribute("aria-selected", String(!painel));
-    abaPedidos.setAttribute("aria-selected", String(painel));
-    if (painel) desenharPedidos();
+  var abaCliente = document.getElementById("abaCliente");
+  var abaPizzaria = document.getElementById("abaPizzaria");
+  function mostrarArea(area){
+    document.getElementById("chat").hidden = area !== "chat";
+    document.getElementById("cliente").hidden = area !== "cliente";
+    document.getElementById("pizzaria").hidden = area !== "pizzaria";
+    abaChat.setAttribute("aria-selected", String(area === "chat"));
+    abaCliente.setAttribute("aria-selected", String(area === "cliente"));
+    abaPizzaria.setAttribute("aria-selected", String(area === "pizzaria"));
+    if (area === "cliente") desenharPedidos("cliente");
+    if (area === "pizzaria") desenharPedidos("pizzaria");
   }
-  abaChat.addEventListener("click", function(){ mostrarPainel(false); });
-  abaPedidos.addEventListener("click", function(){ mostrarPainel(true); });
+  abaChat.addEventListener("click", function(){ mostrarArea("chat"); });
+  abaCliente.addEventListener("click", function(){ mostrarArea("cliente"); });
+  abaPizzaria.addEventListener("click", function(){ mostrarArea("pizzaria"); });
 
   function atualizarPedido(id, mudancas){
     gravarPedidos(lerPedidos().map(function(x){
@@ -687,17 +742,29 @@
       for (var m in mudancas) novo[m] = mudancas[m];
       return novo;
     }));
-    desenharPedidos();
+    desenharPedidos("pizzaria");
   }
 
-  function desenharPedidos(){
+  function linhaValor(rotulo, valor, classe){
+    var linha = document.createElement("div");
+    linha.className = "linha-valor" + (classe ? " " + classe : "");
+    var r = document.createElement("span"); r.textContent = rotulo;
+    var v = document.createElement("span"); v.textContent = valor;
+    linha.appendChild(r); linha.appendChild(v);
+    return linha;
+  }
+
+  /* modo "cliente": só acompanha. modo "pizzaria": status, tempo, editar. */
+  function desenharPedidos(modo){
     var lista = lerPedidos();
-    var caixa = document.getElementById("listaPedidos");
+    var caixa = document.getElementById(modo === "cliente" ? "listaCliente" : "listaPizzaria");
     caixa.textContent = "";
     if (!lista.length){
       var v = document.createElement("div");
       v.className = "vazio";
-      v.textContent = "Nenhum pedido ainda. 🍕 Faça um na conversa e ele aparece aqui.";
+      v.textContent = modo === "cliente"
+        ? "Você ainda não fez pedidos. 🍕 Faça um na conversa e acompanhe aqui."
+        : "Nenhum pedido ainda. 🍕 Quando um cliente pedir na conversa, ele aparece aqui.";
       caixa.appendChild(v);
       return;
     }
@@ -714,6 +781,7 @@
       topo.appendChild(titulo); topo.appendChild(valor);
 
       var detalhe = document.createElement("div"); detalhe.className = "detalhe";
+      detalhe.style.whiteSpace = "pre-line";
       var quando = new Date(pedido.hora);
       var pag = PAGAMENTOS[pedido.pagamento];
       if (pedido.pagamento === "dinheiro" && pedido.troco_para != null){
@@ -724,10 +792,18 @@
           return "🍕 " + i.quantidade + "x " + nomePizza(i) + " (" + i.tamanho + ") — " +
             preco(precoPizza(i.sabores, i.tamanho) * i.quantidade);
         }).join("\n") + "\n" +
-        (pedido.bebida ? "🥤 " + bebida(pedido.bebida).nome + "\n" : "") +
+        (pedido.bebida ? "🥤 " + bebida(pedido.bebida).nome + " — " +
+          preco(bebida(pedido.bebida).preco) + "\n" : "") +
         "🏠 " + pedido.endereco + "\n💳 " + pag +
-        " · taxa " + preco(TAXA) +
-        (isNaN(quando) ? "" : "\n🕐 " + quando.toLocaleString("pt-BR"));
+        (isNaN(quando) ? "" : "\n🕐 Pedido feito em " + quando.toLocaleString("pt-BR"));
+
+      var valores = document.createElement("div"); valores.className = "valores";
+      valores.appendChild(linhaValor("Subtotal", preco(calcularSubtotal(pedido))));
+      valores.appendChild(linhaValor("🚚 Frete (taxa de entrega)", preco(freteDe(pedido))));
+      valores.appendChild(linhaValor("Total", preco(total), "total"));
+
+      var previsao = document.createElement("div"); previsao.className = "previsao";
+      previsao.textContent = textoPrevisao(pedido);
 
       var linhaStatus = document.createElement("div");
       linhaStatus.className = "status-linha";
@@ -738,6 +814,50 @@
         etapa.textContent = ROTULO_STATUS[st];
         linhaStatus.appendChild(etapa);
       });
+
+      card.appendChild(topo); card.appendChild(detalhe);
+      card.appendChild(valores); card.appendChild(previsao);
+      card.appendChild(linhaStatus);
+      caixa.appendChild(card);
+
+      if (modo === "cliente") return; /* cliente só acompanha */
+
+      /* --- controles da pizzaria: status + tempo de entrega --- */
+      var controles = document.createElement("div");
+      controles.className = "controle-pizzaria";
+
+      var rotuloStatus = document.createElement("label");
+      rotuloStatus.textContent = "Status do pedido";
+      var selStatus = document.createElement("select");
+      STATUS.forEach(function(st){
+        var o = document.createElement("option");
+        o.value = st; o.textContent = ROTULO_STATUS[st];
+        if (st === pedido.status) o.selected = true;
+        selStatus.appendChild(o);
+      });
+      selStatus.addEventListener("change", function(){
+        atualizarPedido(pedido.id, {status: selStatus.value});
+      });
+      rotuloStatus.appendChild(selStatus);
+      controles.appendChild(rotuloStatus);
+
+      var rotuloTempo = document.createElement("label");
+      rotuloTempo.textContent = "Tempo de entrega";
+      var selTempo = document.createElement("select");
+      var tempos = [20,30,40,45,50,60,75,90];
+      if (tempos.indexOf(tempoDe(pedido)) < 0) tempos.push(tempoDe(pedido));
+      tempos.sort(function(a,b){ return a-b; }).forEach(function(min){
+        var o = document.createElement("option");
+        o.value = String(min); o.textContent = "até " + min + " min";
+        if (min === tempoDe(pedido)) o.selected = true;
+        selTempo.appendChild(o);
+      });
+      selTempo.addEventListener("change", function(){
+        atualizarPedido(pedido.id, {tempo_entrega_min: parseInt(selTempo.value,10)});
+      });
+      rotuloTempo.appendChild(selTempo);
+      controles.appendChild(rotuloTempo);
+      card.appendChild(controles);
 
       var acoes = document.createElement("div"); acoes.className = "acoes";
       if (indiceAtual < STATUS.length - 1){
@@ -754,14 +874,11 @@
       var remover = document.createElement("button");
       remover.type = "button"; remover.className = "acao remover"; remover.textContent = "🗑️ Remover";
       acoes.appendChild(editar); acoes.appendChild(remover);
-
-      card.appendChild(topo); card.appendChild(detalhe);
-      card.appendChild(linhaStatus); card.appendChild(acoes);
-      caixa.appendChild(card);
+      card.appendChild(acoes);
 
       remover.addEventListener("click", function(){
         gravarPedidos(lerPedidos().filter(function(x){ return x.id !== pedido.id; }));
-        desenharPedidos();
+        desenharPedidos("pizzaria");
       });
       editar.addEventListener("click", function(){
         if (card.querySelector(".edicao")) return;
@@ -815,7 +932,7 @@
         card.appendChild(form);
         campo.focus();
 
-        cancelar.addEventListener("click", desenharPedidos);
+        cancelar.addEventListener("click", function(){ desenharPedidos("pizzaria"); });
         salvar.addEventListener("click", function(){
           var endereco = campo.value.trim();
           if (endereco.length < 5){ campo.focus(); return; }
