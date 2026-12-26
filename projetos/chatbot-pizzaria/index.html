@@ -232,7 +232,13 @@
     {codigo:1, nome:"Calabresa", precos:{P:24.00,M:32.00,G:42.00}},
     {codigo:2, nome:"Napolitana", precos:{P:27.00,M:35.00,G:45.00}},
     {codigo:3, nome:"4 Queijos", precos:{P:32.00,M:40.00,G:52.00}},
-    {codigo:4, nome:"Margherita", precos:{P:27.00,M:35.00,G:45.00}}
+    {codigo:4, nome:"Margherita", precos:{P:27.00,M:35.00,G:45.00}},
+    {codigo:5, nome:"Mussarela", precos:{P:26.00,M:34.00,G:44.00}},
+    {codigo:6, nome:"Portuguesa", precos:{P:30.00,M:38.00,G:48.00}},
+    {codigo:7, nome:"Frango com Catupiry", precos:{P:32.00,M:40.00,G:50.00}},
+    {codigo:8, nome:"Pepperoni", precos:{P:34.00,M:42.00,G:54.00}},
+    {codigo:9, nome:"Baiana", precos:{P:30.00,M:38.00,G:48.00}},
+    {codigo:10, nome:"Chocolate", precos:{P:28.00,M:36.00,G:46.00}}
   ];
   var BEBIDAS = [
     {codigo:1, nome:"Refrigerante (lata)", preco:6.00},
@@ -243,7 +249,8 @@
   var STATUS = ["recebido","preparando","saiu_para_entrega","entregue"];
   var ROTULO_STATUS = {recebido:"Recebido", preparando:"Preparando",
     saiu_para_entrega:"Saiu para entrega", entregue:"Entregue"};
-  var CHAVE = "mammamia-demo-pedidos-v2";
+  var CHAVE = "mammamia-demo-pedidos-v3";
+  var CHAVE_V2 = "mammamia-demo-pedidos-v2";
   var CHAVE_ANTIGA = "mammamia-demo-pedidos-v1";
   var mensagens = document.getElementById("mensagens");
   var chips = document.getElementById("chips");
@@ -259,13 +266,22 @@
     for (var i=0;i<BEBIDAS.length;i++) if (BEBIDAS[i].codigo===codigo) return BEBIDAS[i];
     return null;
   }
+  function precoPizza(sabores, tamanho){
+    /* 1 sabor ou meio a meio: vale o maior preço entre os sabores. */
+    return Math.max.apply(null, sabores.map(function(c){ return pizza(c).precos[tamanho]; }));
+  }
+  function nomePizza(item){
+    var nomes = item.sabores.map(function(c){ return pizza(c).nome; });
+    return nomes.join(" / ") + (nomes.length === 2 ? " (meio a meio)" : "");
+  }
   function calcularTotal(p){
-    var total = pizza(p.item).precos[p.tamanho] * p.quantidade;
+    var total = TAXA;
+    p.itens.forEach(function(i){ total += precoPizza(i.sabores, i.tamanho) * i.quantidade; });
     if (p.bebida) total += bebida(p.bebida).preco;
-    return Math.round((total + TAXA) * 100) / 100;
+    return Math.round(total * 100) / 100;
   }
   function novoEstado(){
-    return {etapa:"aguardando_item", item:null, tamanho:null, quantidade:null,
+    return {etapa:"aguardando_item", itens:[], atual:null,
       bebida:null, endereco:null, pagamento:null, troco_para:null};
   }
   estado = novoEstado();
@@ -273,8 +289,14 @@
   /* ---------- pedidos no aparelho (validados; migra a v1 da demo) ---------- */
   function pedidoValido(p){
     return p && typeof p.id==="number" && typeof p.numero==="number" &&
-      pizza(p.item) && ["P","M","G"].indexOf(p.tamanho)>=0 &&
-      Number.isInteger(p.quantidade) && p.quantidade>=1 && p.quantidade<=10 &&
+      Array.isArray(p.itens) && p.itens.length>=1 && p.itens.length<=10 &&
+      p.itens.every(function(i){
+        return i && Array.isArray(i.sabores) && i.sabores.length>=1 &&
+          i.sabores.length<=2 && i.sabores.every(function(c){ return pizza(c); }) &&
+          new Set(i.sabores).size === i.sabores.length &&
+          ["P","M","G"].indexOf(i.tamanho)>=0 &&
+          Number.isInteger(i.quantidade) && i.quantidade>=1 && i.quantidade<=10;
+      }) &&
       (p.bebida===null || bebida(p.bebida)) &&
       typeof p.endereco==="string" && p.endereco.length>=5 && p.endereco.length<=200 &&
       PAGAMENTOS[p.pagamento] &&
@@ -285,12 +307,23 @@
     try{
       var bruto = JSON.parse(localStorage.getItem(CHAVE) || "null");
       if (!Array.isArray(bruto)){
-        var antigo = JSON.parse(localStorage.getItem(CHAVE_ANTIGA) || "[]");
-        bruto = (Array.isArray(antigo) ? antigo : []).map(function(p, i){
-          return {id:p.id, numero:1001+i, item:p.item, tamanho:"M", quantidade:1,
-            bebida:null, endereco:p.endereco, pagamento:"pix", troco_para:null,
-            status:"recebido", hora:p.hora};
-        });
+        var v2 = JSON.parse(localStorage.getItem(CHAVE_V2) || "null");
+        if (Array.isArray(v2)){
+          bruto = v2.map(function(p){
+            return {id:p.id, numero:p.numero,
+              itens:[{sabores:[p.item], tamanho:p.tamanho, quantidade:p.quantidade}],
+              bebida:p.bebida, endereco:p.endereco, pagamento:p.pagamento,
+              troco_para:p.troco_para, status:p.status, hora:p.hora};
+          });
+        } else {
+          var antigo = JSON.parse(localStorage.getItem(CHAVE_ANTIGA) || "[]");
+          bruto = (Array.isArray(antigo) ? antigo : []).map(function(p, i){
+            return {id:p.id, numero:1001+i,
+              itens:[{sabores:[p.item], tamanho:"M", quantidade:1}],
+              bebida:null, endereco:p.endereco, pagamento:"pix", troco_para:null,
+              status:"recebido", hora:p.hora};
+          });
+        }
         if (bruto.length) localStorage.setItem(CHAVE, JSON.stringify(bruto));
       }
       return bruto.filter(pedidoValido).slice(0,50);
@@ -349,13 +382,13 @@
     });
   }
   function textoMenu(){
-    var emojis = ["1️⃣","2️⃣","3️⃣","4️⃣"];
+    var emojis = ["1️⃣","2️⃣","3️⃣","4️⃣","5️⃣","6️⃣","7️⃣","8️⃣","9️⃣","🔟"];
     var linhas = ["Olá! 😊 Que bom te ver na Pizzaria MammaMia! Escolha o número da pizza:"];
     CARDAPIO.forEach(function(p){
       linhas.push(emojis[p.codigo-1] + " - Pizza " + p.nome + " 🍕 P " +
         preco(p.precos.P) + " · M " + preco(p.precos.M) + " · G " + preco(p.precos.G));
     });
-    linhas.push("Taxa de entrega: " + preco(TAXA));
+    linhas.push("Taxa de entrega: " + preco(TAXA) + " · Meio a meio: preço pelo sabor mais caro");
     return linhas.join("\n");
   }
   function abrirMenu(){
@@ -366,10 +399,11 @@
     }));
   }
   function textoResumo(){
-    var p = pizza(estado.item);
-    var linhas = ["Confere pra mim? 🧾",
-      "🍕 " + estado.quantidade + "x Pizza " + p.nome + " (" + estado.tamanho + ") — " +
-        preco(p.precos[estado.tamanho] * estado.quantidade)];
+    var linhas = ["Confere pra mim? 🧾"];
+    estado.itens.forEach(function(i){
+      linhas.push("🍕 " + i.quantidade + "x Pizza " + nomePizza(i) + " (" + i.tamanho + ") — " +
+        preco(precoPizza(i.sabores, i.tamanho) * i.quantidade));
+    });
     if (estado.bebida){
       var b = bebida(estado.bebida);
       linhas.push("🥤 " + b.nome + " — " + preco(b.preco));
@@ -389,20 +423,61 @@
     mostrarChips([{rotulo:"✅ Confirmar pedido", valor:"sim"},
                   {rotulo:"↩️ Cancelar e recomeçar", valor:"não"}]);
   }
+  function perguntaTamanho(){
+    var sabores = estado.atual.sabores;
+    bolha("Qual tamanho?\nP " + preco(precoPizza(sabores,"P")) +
+          " · M " + preco(precoPizza(sabores,"M")) +
+          " · G " + preco(precoPizza(sabores,"G")), "bot");
+    mostrarChips(["P","M","G"].map(function(tm){
+      return {rotulo: tm + " · " + preco(precoPizza(sabores,tm)), valor: tm};
+    }));
+  }
   function responder(texto){
     var t = texto.trim();
     var baixo = t.toLowerCase();
 
     if (["oi","olá","ola","menu","/start","cancelar"].indexOf(baixo) >= 0){ abrirMenu(); return; }
 
+    if (estado.etapa === "aguardando_sabores"){
+      if (["1","um","um sabor","inteira"].indexOf(baixo) >= 0){
+        estado.etapa = "aguardando_tamanho";
+        perguntaTamanho();
+        return;
+      }
+      if (["2","dois","meio a meio","meio"].indexOf(baixo) >= 0){
+        estado.etapa = "aguardando_segundo_sabor";
+        bolha("Qual o outro sabor? Toque ou digite o número 🍕", "bot");
+        mostrarChips(CARDAPIO.filter(function(p){
+          return p.codigo !== estado.atual.sabores[0];
+        }).map(function(p){ return {valor: String(p.codigo), pizza: p}; }));
+        return;
+      }
+      bolha("Quantos sabores? Toque em “Um sabor” ou “Meio a meio” 🍕", "bot");
+      return;
+    }
+
+    if (estado.etapa === "aguardando_segundo_sabor"){
+      if (!/^\d+$/.test(t) || !pizza(parseInt(t,10))){
+        bolha("Escolha o número do outro sabor 🍕", "bot"); return;
+      }
+      if (parseInt(t,10) === estado.atual.sabores[0]){
+        bolha("Esse já é o primeiro sabor 😅 Escolha outro para o meio a meio.", "bot");
+        return;
+      }
+      estado.atual.sabores.push(parseInt(t,10));
+      estado.etapa = "aguardando_tamanho";
+      perguntaTamanho();
+      return;
+    }
+
     if (estado.etapa === "aguardando_tamanho"){
       var tamanho = t.toUpperCase();
       if (["P","M","G"].indexOf(tamanho) < 0){
         bolha("Qual tamanho? Toque em P, M ou G 🍕", "bot"); return;
       }
-      estado.tamanho = tamanho;
+      estado.atual.tamanho = tamanho;
       estado.etapa = "aguardando_quantidade";
-      bolha("Quantas pizzas? 🔢", "bot");
+      bolha("Quantas dessa pizza? 🔢", "bot");
       mostrarChips([1,2,3,4].map(function(n){
         return {rotulo: n + (n===1 ? " pizza" : " pizzas"), valor: String(n)};
       }));
@@ -412,16 +487,39 @@
     if (estado.etapa === "aguardando_quantidade"){
       var q = parseInt(t, 10);
       if (!/^\d+$/.test(t) || q < 1 || q > 10){
-        bolha("Quantas pizzas? Responda um número de 1 a 10 🔢", "bot"); return;
+        bolha("Quantas dessa pizza? Responda um número de 1 a 10 🔢", "bot"); return;
       }
-      estado.quantidade = q;
+      estado.atual.quantidade = q;
+      estado.itens.push(estado.atual);
+      estado.atual = null;
+      estado.etapa = "aguardando_outra";
+      var totalPizzas = estado.itens.reduce(function(soma, i){ return soma + i.quantidade; }, 0);
+      bolha("Anotado! 🛒 Carrinho com " + totalPizzas + " pizza(s). Quer adicionar outra pizza?", "bot");
+      mostrarChips([{rotulo:"🍕 Adicionar outra", valor:"sim"},
+                    {rotulo:"➡️ Continuar", valor:"não"}]);
+      return;
+    }
+
+    if (estado.etapa === "aguardando_outra"){
+      if (["sim","s","quero","outra"].indexOf(baixo) >= 0){
+        estado.etapa = "aguardando_item";
+        bolha("Qual pizza? Toque ou digite o número 🍕", "bot");
+        mostrarChips(CARDAPIO.map(function(p){
+          return {valor: String(p.codigo), pizza: p};
+        }));
+        return;
+      }
+      if (["não","nao","n","só isso","so isso"].indexOf(baixo) < 0){
+        bolha("Quer adicionar outra pizza? Toque em “Adicionar outra” ou “Continuar” 🍕", "bot");
+        return;
+      }
       estado.etapa = "aguardando_bebida";
-      var linhas = ["Quer uma bebida? 🥤"];
+      var linhasBebida = ["Quer uma bebida? 🥤"];
       BEBIDAS.forEach(function(b){
-        linhas.push(b.codigo + " - " + b.nome + " " + preco(b.preco));
+        linhasBebida.push(b.codigo + " - " + b.nome + " " + preco(b.preco));
       });
-      linhas.push("0 - Sem bebida");
-      bolha(linhas.join("\n"), "bot");
+      linhasBebida.push("0 - Sem bebida");
+      bolha(linhasBebida.join("\n"), "bot");
       mostrarChips(BEBIDAS.map(function(b){
         return {rotulo: b.nome + " · " + preco(b.preco), valor: String(b.codigo)};
       }).concat([{rotulo:"Sem bebida", valor:"0"}]));
@@ -504,19 +602,20 @@
         return;
       }
       var numero = proximoNumero();
-      var pedido = {id: Date.now(), numero: numero, item: estado.item,
-        tamanho: estado.tamanho, quantidade: estado.quantidade,
+      var pedido = {id: Date.now(), numero: numero, itens: estado.itens,
         bebida: estado.bebida, endereco: estado.endereco,
         pagamento: estado.pagamento, troco_para: estado.troco_para,
         status: "recebido", hora: new Date().toISOString()};
       var lista = lerPedidos();
       lista.unshift(pedido);
       gravarPedidos(lista);
-      var p = pizza(pedido.item);
+      var resumoItens = pedido.itens.map(function(i){
+        return i.quantidade + "x " + nomePizza(i) + " (" + i.tamanho + ")";
+      }).join(", ");
       var troco = pedido.pagamento === "dinheiro"
         ? " (troco de " + preco(pedido.troco_para - calcularTotal(pedido)) + ")" : "";
       bolha("Pedido nº " + numero + " confirmado! 🎉🍕\n" +
-            pedido.quantidade + "x Pizza " + p.nome + " (" + pedido.tamanho + ")" +
+            resumoItens +
             " a caminho de: " + pedido.endereco + " 🚚\n" +
             "Pagamento: " + PAGAMENTOS[pedido.pagamento] + troco +
             " · Total: " + preco(calcularTotal(pedido)) + "\n" +
@@ -529,15 +628,12 @@
     }
 
     if (/^\d+$/.test(t) && pizza(parseInt(t,10))){
-      estado.item = parseInt(t,10);
-      estado.etapa = "aguardando_tamanho";
-      var pz = pizza(estado.item);
-      bolha("Pizza " + pz.nome + " anotada! 🍕 Qual tamanho?\nP " +
-            preco(pz.precos.P) + " · M " + preco(pz.precos.M) +
-            " · G " + preco(pz.precos.G), "bot");
-      mostrarChips(["P","M","G"].map(function(tm){
-        return {rotulo: tm + " · " + preco(pz.precos[tm]), valor: tm};
-      }));
+      estado.atual = {sabores: [parseInt(t,10)], tamanho: null, quantidade: null};
+      estado.etapa = "aguardando_sabores";
+      bolha("Pizza " + pizza(estado.atual.sabores[0]).nome +
+            " anotada! 🍕 Quantos sabores?", "bot");
+      mostrarChips([{rotulo:"🍕 Um sabor", valor:"1"},
+                    {rotulo:"🍕🍕 Meio a meio", valor:"2"}]);
       return;
     }
 
@@ -606,15 +702,13 @@
       return;
     }
     lista.forEach(function(pedido){
-      var p = pizza(pedido.item);
       var total = calcularTotal(pedido);
       var card = document.createElement("div");
       card.className = "pedido";
 
       var topo = document.createElement("div"); topo.className = "topo";
       var titulo = document.createElement("strong");
-      titulo.textContent = "Pedido nº " + pedido.numero + " · 🍕 " +
-        pedido.quantidade + "x " + p.nome + " (" + pedido.tamanho + ")";
+      titulo.textContent = "Pedido nº " + pedido.numero;
       var valor = document.createElement("span");
       valor.className = "valor"; valor.textContent = preco(total);
       topo.appendChild(titulo); topo.appendChild(valor);
@@ -626,6 +720,10 @@
         pag += " (troco para " + preco(pedido.troco_para) + ")";
       }
       detalhe.textContent =
+        pedido.itens.map(function(i){
+          return "🍕 " + i.quantidade + "x " + nomePizza(i) + " (" + i.tamanho + ") — " +
+            preco(precoPizza(i.sabores, i.tamanho) * i.quantidade);
+        }).join("\n") + "\n" +
         (pedido.bebida ? "🥤 " + bebida(pedido.bebida).nome + "\n" : "") +
         "🏠 " + pedido.endereco + "\n💳 " + pag +
         " · taxa " + preco(TAXA) +
@@ -683,15 +781,6 @@
           form.appendChild(label);
           return select;
         }
-        var selPizza = campoSelecao("Pizza", CARDAPIO.map(function(op){
-          return {valor: op.codigo, texto: op.codigo + " · " + op.nome};
-        }), pedido.item);
-        var selTamanho = campoSelecao("Tamanho", ["P","M","G"].map(function(tm){
-          return {valor: tm, texto: tm};
-        }), pedido.tamanho);
-        var selQtd = campoSelecao("Quantidade", [1,2,3,4,5,6,7,8,9,10].map(function(n){
-          return {valor: n, texto: String(n)};
-        }), pedido.quantidade);
         var selBebida = campoSelecao("Bebida",
           [{valor: 0, texto: "Sem bebida"}].concat(BEBIDAS.map(function(b){
             return {valor: b.codigo, texto: b.nome + " — " + preco(b.preco)};
@@ -731,8 +820,7 @@
           var endereco = campo.value.trim();
           if (endereco.length < 5){ campo.focus(); return; }
           var mudancas = {
-            item: parseInt(selPizza.value,10), tamanho: selTamanho.value,
-            quantidade: parseInt(selQtd.value,10),
+            itens: pedido.itens,
             bebida: parseInt(selBebida.value,10) || null,
             pagamento: selPagamento.value, endereco: endereco.slice(0,200),
             troco_para: null
