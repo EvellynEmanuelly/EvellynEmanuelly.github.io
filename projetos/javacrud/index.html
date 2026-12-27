@@ -52,11 +52,15 @@
   }
   .card h2{margin:0 0 14px;font-size:18px}
   label{display:block;font-size:13px;font-weight:700;color:var(--cafe);margin:0 0 6px}
-  input{
+  input,select{
     width:100%;padding:12px 14px;border:1.5px solid var(--borda);border-radius:14px;
     font-size:16px;background:var(--creme);color:var(--texto);outline:none;
   }
-  input:focus{border-color:var(--laranja);background:#fff}
+  input:focus,select:focus{border-color:var(--laranja);background:#fff}
+  .filtros{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.filtros{grid-template-columns:2fr 1fr 1fr 2fr}}
+  .contador{margin-top:14px;font-weight:800;color:var(--cafe);font-size:15px}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
   .grade{display:grid;grid-template-columns:1fr;gap:12px}
   @media(min-width:640px){.grade{grid-template-columns:2fr 1fr 2fr}}
   .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -64,7 +68,7 @@
     border:0;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;
     cursor:pointer;font-family:inherit;
   }
-  button:focus-visible,input:focus-visible{outline:3px solid rgba(232,118,45,.55);outline-offset:2px}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(232,118,45,.55);outline-offset:2px}
   .primario{background:linear-gradient(135deg,var(--cafe),var(--laranja));color:#fff;box-shadow:0 4px 12px rgba(232,118,45,.35)}
   .secundario{background:var(--areia);color:var(--cafe-escuro)}
   .erro{
@@ -101,8 +105,8 @@
   @media (prefers-color-scheme:dark){
     :root{--areia:#1d140e;--creme:#2a1d13;--texto:#f3e7d8;--suave:#c4a98d;--borda:#4a3826}
     .stat,.card{background:#261a10}
-    input{background:#1d140e}
-    input:focus{background:#261a10}
+    input,select{background:#1d140e;color:var(--texto)}
+    input:focus,select:focus{background:#261a10}
     .secundario{background:#3a2a1a;color:#f3e7d8}
     .editar{background:#17324f;color:#90caf9}
     .excluir{background:#4a1d1d;color:#ef9a9a}
@@ -127,6 +131,8 @@
   <section class="stats" aria-label="Resumo">
     <div class="stat"><b id="totalAlunos">0</b><span>alunos cadastrados</span></div>
     <div class="stat"><b id="totalCursos">0</b><span>cursos diferentes</span></div>
+    <div class="stat"><b id="totalFiltrados">0</b><span>alunos na lista (filtrados)</span></div>
+    <div class="stat"><b id="cursosFiltrados">0</b><span>cursos na lista (filtrados)</span></div>
   </section>
 
   <section class="card" aria-labelledby="tituloForm">
@@ -154,11 +160,30 @@
   </section>
 
   <section class="card" aria-labelledby="tituloLista">
-    <h2 id="tituloLista">🎓 Alunos</h2>
-    <div class="busca">
-      <label for="busca">Buscar por nome, curso ou ID</label>
-      <input id="busca" type="search" placeholder="Digite para buscar…" autocomplete="off">
+    <h2 id="tituloLista">🎓 Lista de alunos</h2>
+    <div class="filtros" aria-label="Filtros da lista de alunos">
+      <div>
+        <label for="filtroNome">Filtrar por nome</label>
+        <input id="filtroNome" type="search" placeholder="Digite um nome…" autocomplete="off">
+      </div>
+      <div>
+        <label for="idadeMin">Idade de</label>
+        <input id="idadeMin" type="number" min="1" max="120" inputmode="numeric" placeholder="Ex.: 20">
+      </div>
+      <div>
+        <label for="idadeMax">Idade até</label>
+        <input id="idadeMax" type="number" min="1" max="120" inputmode="numeric" placeholder="Ex.: 25">
+      </div>
+      <div>
+        <label for="filtroCurso">Filtrar por curso</label>
+        <select id="filtroCurso"><option value="">Todos os cursos</option></select>
+      </div>
     </div>
+    <p class="rodape" style="text-align:left;margin:8px 0 0">Para idade exata, preencha “de” e “até” com o mesmo número. Os filtros podem ser combinados.</p>
+    <div class="acoes">
+      <button type="button" class="secundario" id="limparFiltros">Limpar filtros</button>
+    </div>
+    <div class="contador" id="contador" role="status"></div>
     <div class="lista" id="lista"></div>
     <div class="vazio" id="vazio" hidden></div>
   </section>
@@ -215,7 +240,7 @@
 
   var el = {};
   ["totalAlunos","totalCursos","tituloForm","nome","idade","curso","erro","ok",
-   "salvar","cancelar","busca","lista","vazio"].forEach(function(id){
+   "salvar","cancelar","filtroNome","idadeMin","idadeMax","filtroCurso","limparFiltros","contador","lista","vazio","totalFiltrados","cursosFiltrados"].forEach(function(id){
     el[id] = document.getElementById(id);
   });
 
@@ -247,13 +272,36 @@
     alunos.forEach(function(a){ cursos[normalizar(a.curso)] = true; });
     el.totalCursos.textContent = String(Object.keys(cursos).length);
 
-    var termo = normalizar(el.busca.value.trim());
-    var filtrados = alunos.filter(function(a){
-      return !termo
-        || normalizar(a.nome).indexOf(termo) !== -1
-        || normalizar(a.curso).indexOf(termo) !== -1
-        || String(a.id) === termo;
+    // Atualiza opções de curso preservando a seleção
+    var cursoSel = el.filtroCurso.value;
+    var cursosNomes = {};
+    alunos.forEach(function(a){ cursosNomes[a.curso] = true; });
+    el.filtroCurso.textContent = "";
+    var optTodos = document.createElement("option");
+    optTodos.value = ""; optTodos.textContent = "Todos os cursos";
+    el.filtroCurso.appendChild(optTodos);
+    Object.keys(cursosNomes).sort(function(a,b){return a.localeCompare(b,"pt-BR");}).forEach(function(c){
+      var o = document.createElement("option");
+      o.value = c; o.textContent = c;
+      el.filtroCurso.appendChild(o);
     });
+    el.filtroCurso.value = cursosNomes[cursoSel] ? cursoSel : "";
+
+    var termoNome = normalizar(el.filtroNome.value.trim());
+    var min = parseInt(el.idadeMin.value, 10);
+    var max = parseInt(el.idadeMax.value, 10);
+    var cursoFiltro = el.filtroCurso.value;
+    var filtrados = alunos.filter(function(a){
+      return (!termoNome || normalizar(a.nome).indexOf(termoNome) !== -1)
+        && (isNaN(min) || a.idade >= min)
+        && (isNaN(max) || a.idade <= max)
+        && (!cursoFiltro || a.curso === cursoFiltro);
+    });
+    el.totalFiltrados.textContent = String(filtrados.length);
+    var cf = {};
+    filtrados.forEach(function(a){ cf[normalizar(a.curso)] = true; });
+    el.cursosFiltrados.textContent = String(Object.keys(cf).length);
+    el.contador.textContent = "Mostrando " + filtrados.length + " de " + alunos.length + (alunos.length === 1 ? " aluno" : " alunos");
 
     el.lista.textContent = "";
     filtrados.forEach(function(a){
@@ -303,7 +351,7 @@
       el.vazio.hidden = false;
       el.vazio.textContent = alunos.length === 0
         ? "Nenhum aluno cadastrado ainda. Cadastre o primeiro no formulário acima. 🎓"
-        : "Nenhum aluno encontrado para essa busca. Tente outro nome, curso ou ID.";
+        : "Nenhum aluno encontrado com esses filtros. Ajuste ou limpe os filtros.";
     }else{
       el.vazio.hidden = true;
     }
@@ -370,7 +418,12 @@
   el.cancelar.addEventListener("click", function(){
     limparFormulario(); mostrarErro(""); mostrarOk("");
   });
-  el.busca.addEventListener("input", render);
+  [el.filtroNome, el.idadeMin, el.idadeMax].forEach(function(i){ i.addEventListener("input", render); });
+  el.filtroCurso.addEventListener("change", render);
+  el.limparFiltros.addEventListener("click", function(){
+    el.filtroNome.value = ""; el.idadeMin.value = ""; el.idadeMax.value = ""; el.filtroCurso.value = "";
+    render(); el.filtroNome.focus();
+  });
   [el.nome, el.idade, el.curso].forEach(function(input){
     input.addEventListener("keydown", function(e){
       if(e.key === "Enter"){ e.preventDefault(); el.salvar.click(); }
