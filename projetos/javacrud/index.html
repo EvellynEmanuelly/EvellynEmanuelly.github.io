@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Simulador — JavaCrud · Gerenciamento de Alunos</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --cafe:#6f4e37;--cafe-escuro:#4a3222;--laranja:#e8762d;--creme:#fdf6ee;
+    --areia:#f3e7d8;--texto:#33241a;--suave:#8a7360;--borda:#e8d8c4;
+    --verde:#2e7d32;--vermelho:#c62828;--azul:#1565c0;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--areia);color:var(--texto);min-height:100dvh;
+  }
+  .faixa{
+    background:var(--vermelho);color:#fff;text-align:center;
+    font-weight:800;letter-spacing:.14em;font-size:14px;padding:9px 12px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--cafe-escuro),var(--cafe) 55%,var(--laranja));
+    color:#fff;padding:16px 18px 22px;border-radius:0 0 28px 28px;
+    box-shadow:0 6px 18px rgba(74,50,34,.28);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px}
+  header .icone{
+    width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.2);
+    display:flex;align-items:center;justify-content:center;font-size:26px;
+  }
+  header h1{margin:12px 0 4px;font-size:26px;line-height:1.15}
+  header p{margin:0;opacity:.92;font-size:14px;line-height:1.45}
+  .selo{
+    margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
+    border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.5;
+  }
+  main{padding:18px 0 40px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .stat{
+    background:#fff;border:1px solid var(--borda);border-radius:22px;
+    padding:14px 16px;box-shadow:0 3px 10px rgba(74,50,34,.07);
+  }
+  .stat b{display:block;font-size:28px;color:var(--cafe)}
+  .stat span{font-size:13px;color:var(--suave)}
+  .card{
+    background:#fff;border:1px solid var(--borda);border-radius:24px;
+    padding:18px;box-shadow:0 3px 10px rgba(74,50,34,.07);margin-bottom:14px;
+  }
+  .card h2{margin:0 0 14px;font-size:18px}
+  label{display:block;font-size:13px;font-weight:700;color:var(--cafe);margin:0 0 6px}
+  input{
+    width:100%;padding:12px 14px;border:1.5px solid var(--borda);border-radius:14px;
+    font-size:16px;background:var(--creme);color:var(--texto);outline:none;
+  }
+  input:focus{border-color:var(--laranja);background:#fff}
+  .grade{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.grade{grid-template-columns:2fr 1fr 2fr}}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{
+    border:0;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:700;
+    cursor:pointer;font-family:inherit;
+  }
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(232,118,45,.55);outline-offset:2px}
+  .primario{background:linear-gradient(135deg,var(--cafe),var(--laranja));color:#fff;box-shadow:0 4px 12px rgba(232,118,45,.35)}
+  .secundario{background:var(--areia);color:var(--cafe-escuro)}
+  .erro{
+    display:none;margin-top:12px;background:#fdecea;color:var(--vermelho);
+    border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;
+  }
+  .ok{
+    display:none;margin-top:12px;background:#e8f5e9;color:var(--verde);
+    border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;
+  }
+  .busca{position:relative}
+  .lista{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .aluno{
+    display:flex;align-items:center;gap:12px;background:var(--creme);
+    border:1px solid var(--borda);border-radius:20px;padding:12px 14px;
+  }
+  .avatar{
+    width:46px;height:46px;border-radius:50%;flex:none;color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:18px;
+    background:linear-gradient(135deg,var(--cafe),var(--laranja));
+  }
+  .aluno .info{flex:1;min-width:0}
+  .aluno .nome{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aluno .detalhe{font-size:13px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aluno .botoes{display:flex;gap:8px;flex:none}
+  .mini{padding:9px 14px;font-size:13.5px}
+  .editar{background:#e3f0fb;color:var(--azul)}
+  .excluir{background:#fdecea;color:var(--vermelho)}
+  .vazio{
+    text-align:center;color:var(--suave);padding:26px 16px;border:1.5px dashed var(--borda);
+    border-radius:20px;margin-top:14px;font-size:14.5px;line-height:1.55;
+  }
+  .rodape{font-size:12.5px;color:var(--suave);text-align:center;line-height:1.6;padding:0 8px}
+  @media (prefers-color-scheme:dark){
+    :root{--areia:#1d140e;--creme:#2a1d13;--texto:#f3e7d8;--suave:#c4a98d;--borda:#4a3826}
+    .stat,.card{background:#261a10}
+    input{background:#1d140e}
+    input:focus{background:#261a10}
+    .secundario{background:#3a2a1a;color:#f3e7d8}
+    .editar{background:#17324f;color:#90caf9}
+    .excluir{background:#4a1d1d;color:#ef9a9a}
+    .erro{background:#4a1d1d;color:#ef9a9a}
+    .ok{background:#1d3a22;color:#a5d6a7}
+  }
+</style>
+</head>
+<body>
+<div class="faixa">⚠️ SIMULADOR</div>
+<header>
+  <div class="wrap">
+    <div class="icone" aria-hidden="true">☕</div>
+    <h1>JavaCrud — Gerenciamento de Alunos</h1>
+    <p>CRUD completo de alunos: cadastrar, listar, buscar, editar e excluir.</p>
+    <div class="selo"><strong>SIMULADOR — o sistema real é Java + SQLite no repositório.</strong>
+    Aqui os dados ficam salvos só neste aparelho, para você testar o funcionamento sem instalar nada.</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" aria-label="Resumo">
+    <div class="stat"><b id="totalAlunos">0</b><span>alunos cadastrados</span></div>
+    <div class="stat"><b id="totalCursos">0</b><span>cursos diferentes</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="tituloForm">
+    <h2 id="tituloForm">➕ Cadastrar aluno</h2>
+    <div class="grade">
+      <div>
+        <label for="nome">Nome</label>
+        <input id="nome" type="text" maxlength="80" placeholder="Ex.: Maria Silva" autocomplete="off">
+      </div>
+      <div>
+        <label for="idade">Idade</label>
+        <input id="idade" type="number" min="1" max="120" inputmode="numeric" placeholder="Ex.: 21">
+      </div>
+      <div>
+        <label for="curso">Curso</label>
+        <input id="curso" type="text" maxlength="80" placeholder="Ex.: Ciência da Computação" autocomplete="off">
+      </div>
+    </div>
+    <div class="erro" id="erro" role="alert"></div>
+    <div class="ok" id="ok" role="status"></div>
+    <div class="acoes">
+      <button type="button" class="primario" id="salvar">Cadastrar aluno</button>
+      <button type="button" class="secundario" id="cancelar" hidden>Cancelar edição</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tituloLista">
+    <h2 id="tituloLista">🎓 Alunos</h2>
+    <div class="busca">
+      <label for="busca">Buscar por nome, curso ou ID</label>
+      <input id="busca" type="search" placeholder="Digite para buscar…" autocomplete="off">
+    </div>
+    <div class="lista" id="lista"></div>
+    <div class="vazio" id="vazio" hidden></div>
+  </section>
+
+  <p class="rodape">Simulador do JavaCrud — validação igual à do sistema em Java
+  (nome e curso não vazios, idade entre 1 e 120). Os alunos de exemplo são fictícios.</p>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var CHAVE = "javacrud-simulador-v1";
+  var EXEMPLOS = [
+    {id:1, nome:"Ana Beatriz Lima", idade:21, curso:"Ciência da Computação"},
+    {id:2, nome:"Carlos Eduardo Santos", idade:23, curso:"Sistemas de Informação"},
+    {id:3, nome:"Fernanda Oliveira", idade:20, curso:"Ciência da Computação"},
+    {id:4, nome:"João Pedro Almeida", idade:25, curso:"Engenharia de Software"}
+  ];
+
+  function alunoValido(a){
+    return a && typeof a === "object"
+      && Number.isInteger(a.id) && a.id > 0
+      && typeof a.nome === "string" && a.nome.trim() !== "" && a.nome.length <= 80
+      && Number.isInteger(a.idade) && a.idade >= 1 && a.idade <= 120
+      && typeof a.curso === "string" && a.curso.trim() !== "" && a.curso.length <= 80;
+  }
+
+  function carregar(){
+    try{
+      var bruto = localStorage.getItem(CHAVE);
+      if(bruto === null){
+        return {alunos: EXEMPLOS.slice(), proximoId: 5};
+      }
+      var dados = JSON.parse(bruto);
+      if(!dados || !Array.isArray(dados.alunos)) throw new Error("formato");
+      var vistos = {}, alunos = [];
+      dados.alunos.forEach(function(a){
+        if(alunoValido(a) && !vistos[a.id]){
+          vistos[a.id] = true;
+          alunos.push({id:a.id, nome:a.nome.trim(), idade:a.idade, curso:a.curso.trim()});
+        }
+      });
+      var maior = alunos.reduce(function(m,a){return Math.max(m,a.id);}, 0);
+      var proximo = Number.isInteger(dados.proximoId) && dados.proximoId > maior
+        ? dados.proximoId : maior + 1;
+      return {alunos: alunos, proximoId: proximo};
+    }catch(e){
+      return {alunos: EXEMPLOS.slice(), proximoId: 5};
+    }
+  }
+
+  var estado = carregar();
+  var editandoId = null;
+
+  var el = {};
+  ["totalAlunos","totalCursos","tituloForm","nome","idade","curso","erro","ok",
+   "salvar","cancelar","busca","lista","vazio"].forEach(function(id){
+    el[id] = document.getElementById(id);
+  });
+
+  function salvarEstado(){
+    try{ localStorage.setItem(CHAVE, JSON.stringify(estado)); }catch(e){}
+  }
+
+  function mostrarErro(msg){
+    el.erro.textContent = msg;
+    el.erro.style.display = msg ? "block" : "none";
+    if(msg) el.ok.style.display = "none";
+  }
+  function mostrarOk(msg){
+    el.ok.textContent = msg;
+    el.ok.style.display = msg ? "block" : "none";
+    if(msg) el.erro.style.display = "none";
+  }
+
+  function normalizar(s){
+    return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function render(){
+    var alunos = estado.alunos.slice().sort(function(a,b){
+      return a.nome.localeCompare(b.nome, "pt-BR") || a.id - b.id;
+    });
+    el.totalAlunos.textContent = String(alunos.length);
+    var cursos = {};
+    alunos.forEach(function(a){ cursos[normalizar(a.curso)] = true; });
+    el.totalCursos.textContent = String(Object.keys(cursos).length);
+
+    var termo = normalizar(el.busca.value.trim());
+    var filtrados = alunos.filter(function(a){
+      return !termo
+        || normalizar(a.nome).indexOf(termo) !== -1
+        || normalizar(a.curso).indexOf(termo) !== -1
+        || String(a.id) === termo;
+    });
+
+    el.lista.textContent = "";
+    filtrados.forEach(function(a){
+      var item = document.createElement("div");
+      item.className = "aluno";
+
+      var avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = a.nome.trim().charAt(0).toUpperCase();
+
+      var info = document.createElement("div");
+      info.className = "info";
+      var nome = document.createElement("div");
+      nome.className = "nome";
+      nome.textContent = a.nome;
+      var detalhe = document.createElement("div");
+      detalhe.className = "detalhe";
+      detalhe.textContent = "ID " + a.id + " · " + a.idade + " anos · " + a.curso;
+      info.appendChild(nome);
+      info.appendChild(detalhe);
+
+      var botoes = document.createElement("div");
+      botoes.className = "botoes";
+      var btnEditar = document.createElement("button");
+      btnEditar.type = "button";
+      btnEditar.className = "mini editar";
+      btnEditar.textContent = "Editar";
+      btnEditar.setAttribute("aria-label", "Editar " + a.nome);
+      btnEditar.addEventListener("click", function(){ iniciarEdicao(a.id); });
+      var btnExcluir = document.createElement("button");
+      btnExcluir.type = "button";
+      btnExcluir.className = "mini excluir";
+      btnExcluir.textContent = "Excluir";
+      btnExcluir.setAttribute("aria-label", "Excluir " + a.nome);
+      btnExcluir.addEventListener("click", function(){ excluir(a.id); });
+      botoes.appendChild(btnEditar);
+      botoes.appendChild(btnExcluir);
+
+      item.appendChild(avatar);
+      item.appendChild(info);
+      item.appendChild(botoes);
+      el.lista.appendChild(item);
+    });
+
+    if(filtrados.length === 0){
+      el.vazio.hidden = false;
+      el.vazio.textContent = alunos.length === 0
+        ? "Nenhum aluno cadastrado ainda. Cadastre o primeiro no formulário acima. 🎓"
+        : "Nenhum aluno encontrado para essa busca. Tente outro nome, curso ou ID.";
+    }else{
+      el.vazio.hidden = true;
+    }
+  }
+
+  function limparFormulario(){
+    editandoId = null;
+    el.nome.value = ""; el.idade.value = ""; el.curso.value = "";
+    el.tituloForm.textContent = "➕ Cadastrar aluno";
+    el.salvar.textContent = "Cadastrar aluno";
+    el.cancelar.hidden = true;
+  }
+
+  function iniciarEdicao(id){
+    var a = estado.alunos.filter(function(x){return x.id === id;})[0];
+    if(!a) return;
+    editandoId = id;
+    el.nome.value = a.nome;
+    el.idade.value = String(a.idade);
+    el.curso.value = a.curso;
+    el.tituloForm.textContent = "✏️ Editar aluno (ID " + a.id + ")";
+    el.salvar.textContent = "Salvar alterações";
+    el.cancelar.hidden = false;
+    mostrarErro(""); mostrarOk("");
+    el.nome.focus();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function excluir(id){
+    var a = estado.alunos.filter(function(x){return x.id === id;})[0];
+    if(!a) return;
+    if(!window.confirm("Excluir " + a.nome + " (ID " + a.id + ")? Isso não pode ser desfeito.")) return;
+    estado.alunos = estado.alunos.filter(function(x){return x.id !== id;});
+    if(editandoId === id) limparFormulario();
+    salvarEstado();
+    render();
+    mostrarOk("Aluno excluído: " + a.nome + ".");
+  }
+
+  el.salvar.addEventListener("click", function(){
+    var nome = el.nome.value.trim();
+    var curso = el.curso.value.trim();
+    var idadeTexto = el.idade.value.trim();
+    if(nome === ""){ mostrarErro("Nome não pode ficar vazio."); el.nome.focus(); return; }
+    if(!/^\d+$/.test(idadeTexto)){ mostrarErro("Idade deve ser um número inteiro."); el.idade.focus(); return; }
+    var idade = parseInt(idadeTexto, 10);
+    if(idade < 1 || idade > 120){ mostrarErro("Idade deve estar entre 1 e 120."); el.idade.focus(); return; }
+    if(curso === ""){ mostrarErro("Curso não pode ficar vazio."); el.curso.focus(); return; }
+
+    if(editandoId !== null){
+      var a = estado.alunos.filter(function(x){return x.id === editandoId;})[0];
+      if(a){ a.nome = nome; a.idade = idade; a.curso = curso; }
+      salvarEstado(); render(); limparFormulario();
+      mostrarOk("Aluno atualizado: " + nome + ".");
+    }else{
+      var novo = {id: estado.proximoId, nome: nome, idade: idade, curso: curso};
+      estado.proximoId += 1;
+      estado.alunos.push(novo);
+      salvarEstado(); render(); limparFormulario();
+      mostrarOk("Aluno cadastrado com ID " + novo.id + ": " + nome + ".");
+    }
+  });
+
+  el.cancelar.addEventListener("click", function(){
+    limparFormulario(); mostrarErro(""); mostrarOk("");
+  });
+  el.busca.addEventListener("input", render);
+  [el.nome, el.idade, el.curso].forEach(function(input){
+    input.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); el.salvar.click(); }
+    });
+  });
+
+  salvarEstado();
+  render();
+})();
+</script>
+</body>
+</html>
