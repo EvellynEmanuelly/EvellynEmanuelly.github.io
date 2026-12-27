@@ -1,4 +1,4 @@
-const VERSION = "v32";
+const VERSION = "v33";
 const CACHE = "evellyn-portfolio-" + VERSION;
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./og-preview.png"];
 self.addEventListener("install", (e) => {
