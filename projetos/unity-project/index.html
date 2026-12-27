@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="UnityPlay — loja fictícia de assinatura de jogos, projeto de estudo em HTML, CSS, JavaScript e PHP.">
 <title>UnityPlay — Assinatura de jogos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script src="js/capas.js" defer></script>
 <script src="js/scripts.js" defer></script>
 </head>
 <body>
@@ -35,23 +39,14 @@
     <h1>UNITYPLAY</h1>
     <p>Dê vida à sua paixão por jogos com a UnityPlay, o seu destino para uma experiência de jogo inigualável. Acesse nosso catálogo de jogos e escolha o plano que combina com você.</p>
     <a class="btn" href="#assinatura">Garanta já</a>
-    <div class="hero-stats" aria-label="Resumo da assinatura"><span>🎮 10 jogos no catálogo</span><span>☁️ Nuvem, PC e console</span><span>⭐ Lançamentos no primeiro dia</span></div>
+    <div class="hero-stats" aria-label="Resumo da assinatura"><span>🎮 18 jogos no catálogo</span><span>☁️ Nuvem, PC e console</span><span>⭐ Lançamentos no primeiro dia</span></div>
   </section>
 
   <section class="carousel-wrap" aria-label="Destaques do catálogo">
     <button class="carousel-btn" type="button" data-carousel="prev" aria-label="Ver destaques anteriores">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="carousel" id="carousel" tabindex="0">
-      <a class="cover cover-1" href="#catalogo"><span>The Witcher 3</span></a>
-      <a class="cover cover-2" href="#catalogo"><span>GTA VI</span></a>
-      <a class="cover cover-3" href="#catalogo"><span>Battlefield 2042</span></a>
-      <a class="cover cover-4" href="#catalogo"><span>Assassin's Creed</span></a>
-      <a class="cover cover-5" href="#catalogo"><span>The Sims 4</span></a>
-      <a class="cover cover-6" href="#catalogo"><span>Spider-Man</span></a>
-      <a class="cover cover-7" href="#catalogo"><span>Need for Speed</span></a>
-      <a class="cover cover-8" href="#catalogo"><span>Batman: Arkham Knight</span></a>
-    </div>
+    <div class="carousel" id="carousel" tabindex="0" aria-label="Jogos em destaque"></div>
     <button class="carousel-btn" type="button" data-carousel="next" aria-label="Ver próximos destaques">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -59,7 +54,7 @@
 
   <section id="catalogo" class="section">
     <h2>Principais jogos</h2>
-    <p class="subtitle">Catálogo da assinatura UnityPlay</p>
+    <p class="subtitle">18 jogos com gênero, plataformas e avaliações ilustrativas da loja fictícia. Toque num card para ver os detalhes.</p>
     <div class="cards" id="cards"></div>
   </section>
 
@@ -101,7 +96,7 @@
   <section class="section highlight">
     <h2>The Witcher 3</h2>
     <p class="subtitle">Lançamento do mês</p>
-    <a class="cover cover-1 wide" href="#catalogo"><span>The Witcher 3 — Wild Hunt</span></a>
+    <a class="cover wide" id="highlight-cover" href="#catalogo"><span>The Witcher 3 — Wild Hunt</span></a>
   </section>
 
   <section id="contato" class="section contact">
@@ -147,14 +142,15 @@
       </form>
     </div>
   </div>
-  <p class="copyright">UnityPlay — projeto de estudo. Loja fictícia, sem cobrança real.</p>
+  <p class="copyright">UnityPlay — projeto de estudo. Loja fictícia, sem cobrança real. Capas e marcas dos jogos pertencem aos seus respectivos donos; imagens oficiais usadas apenas para ilustrar o catálogo.</p>
 </footer>
 
 <dialog id="detail-dialog" class="dialog" aria-labelledby="detail-title">
   <button class="dialog-close" type="button" data-close aria-label="Fechar detalhes">×</button>
-  <div class="cover" id="detail-cover"><span id="detail-cover-title"></span></div>
+  <div class="cover" id="detail-cover"></div>
   <h2 id="detail-title"></h2>
   <p class="rating" id="detail-rating"></p>
+  <p class="game-meta" id="detail-meta"></p>
   <p id="detail-desc"></p>
   <p class="terms">Incluído nos planos de assinatura UnityPlay (loja fictícia de estudo).</p>
   <a class="btn" href="#assinatura" data-close-link>Ver planos</a>

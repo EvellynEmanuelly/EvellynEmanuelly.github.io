@@ -1,31 +1,102 @@
 "use strict";
+// Catálogo UnityPlay v1.4.0 — capas oficiais em WebP local (js/capas.js; marcas/artes dos respectivos donos, uso ilustrativo em loja fictícia de estudo);
+// notas e contagens são avaliações ilustrativas da loja fictícia de estudo.
 const games=[
- ["The Witcher 3","5,0",5,"Embarque na aventura épica",1],
- ["GTA VI","5,0",5,"Viva o caos em Vice City",2],
- ["Battlefield 2042","4,2",4,"Embarque na aventura épica",3],
- ["Battlefield V","4,2",4,"Viva as maiores batalhas da Segunda Guerra",3],
- ["Assassin's Creed","4,9",5,"Descubra a origem dos Assassinos",4],
- ["The Sims 4","4,5",4,"Conquiste seus sonhos com seus Sims",5],
- ["Assassin's Creed Valhalla","4,5",4,"Conquiste a era viking!",4],
- ["Spider-Man","4,9",5,"Proteja Nova York com estilo",6],
- ["Need for Speed","4,8",5,"Corra pelas ruas",7],
- ["Batman: Arkham Knight","4,9",5,"Lute e proteja Gotham",8]
+ {img:"witcher",t:"The Witcher 3",s:"4,9",r:"128 mil",g:"RPG de ação",p:"PC · Console · Nuvem",d:"Embarque na aventura épica de Geralt em um mundo aberto de monstros e escolhas.",c:["#0b3b39","#0f766e","#f59e0b"],a:"sword"},
+ {img:"gtavi",t:"GTA VI",s:"4,9",r:"210 mil",g:"Ação e aventura",p:"Console · Nuvem",d:"Viva o caos ensolarado de Vice City em mundo aberto.",c:["#3b0764","#db2777","#fb923c"],a:"city"},
+ {img:"rdr2",t:"Red Dead Redemption 2",s:"4,9",r:"164 mil",g:"Faroeste / ação",p:"PC · Console",d:"A história de Arthur Morgan no fim da era dos fora da lei.",c:["#450a0a","#b91c1c","#fbbf24"],a:"desert"},
+ {img:"elden",t:"Elden Ring",s:"4,8",r:"142 mil",g:"RPG de ação",p:"PC · Console",d:"Explore as Terras Intermédias e enfrente chefes colossais.",c:["#1c1917","#78716c","#facc15"],a:"ring"},
+ {img:"gow",t:"God of War Ragnarök",s:"4,9",r:"118 mil",g:"Ação e aventura",p:"Console · PC",d:"Kratos e Atreus encaram o fim dos nove reinos nórdicos.",c:["#082f49","#0284c7","#e0f2fe"],a:"axe"},
+ {img:"hogwarts",t:"Hogwarts Legacy",s:"4,7",r:"96 mil",g:"RPG / magia",p:"PC · Console · Nuvem",d:"Estude magia, explore Hogwarts e decida seu legado.",c:["#1e1b4b","#6d28d9","#fbbf24"],a:"castle"},
+ {img:"cyberpunk",t:"Cyberpunk 2077",s:"4,6",r:"88 mil",g:"RPG futurista",p:"PC · Console",d:"Sobreviva a Night City, a megalópole obcecada por poder e estilo.",c:["#111827","#eab308","#06b6d4"],a:"neon"},
+ {img:"spiderman",t:"Spider-Man",s:"4,8",r:"104 mil",g:"Ação e aventura",p:"Console · PC",d:"Proteja Nova York balançando entre os prédios com estilo.",c:["#7f1d1d","#dc2626","#2563eb"],a:"web"},
+ {img:"batman",t:"Batman: Arkham Knight",s:"4,8",r:"79 mil",g:"Ação / super-herói",p:"PC · Console",d:"Lute e proteja Gotham na noite mais longa do Cavaleiro das Trevas.",c:["#020617","#334155","#facc15"],a:"bat"},
+ {img:"valhalla",t:"Assassin's Creed Valhalla",s:"4,5",r:"73 mil",g:"RPG de ação",p:"PC · Console · Nuvem",d:"Conquiste a era viking e construa seu assentamento na Inglaterra.",c:["#0c4a6e","#0ea5e9","#f8fafc"],a:"ship"},
+ {img:"ac",t:"Assassin's Creed",s:"4,6",r:"61 mil",g:"Ação furtiva",p:"PC · Console",d:"Descubra a origem dos Assassinos nas cidades do passado.",c:["#450a0a","#991b1b","#fde68a"],a:"hood"},
+ {img:"bf2042",t:"Battlefield 2042",s:"4,2",r:"54 mil",g:"Tiro em primeira pessoa",p:"PC · Console",d:"Batalhas enormes com veículos, tempestades e esquadrões.",c:["#172554","#2563eb","#93c5fd"],a:"jet"},
+ {img:"bfv",t:"Battlefield V",s:"4,4",r:"58 mil",g:"Tiro / guerra",p:"PC · Console",d:"Viva as maiores batalhas da Segunda Guerra Mundial.",c:["#1a2e1a","#4d7c0f","#fbbf24"],a:"plane"},
+ {img:"forza",t:"Forza Horizon 5",s:"4,7",r:"67 mil",g:"Corrida",p:"PC · Console · Nuvem",d:"Corra pelo México em festivais de velocidade a céu aberto.",c:["#7c2d12","#f97316","#fde047"],a:"car"},
+ {img:"nfs",t:"Need for Speed",s:"4,5",r:"49 mil",g:"Corrida urbana",p:"PC · Console",d:"Corra pelas ruas à noite e fuja da polícia com estilo.",c:["#111827","#7c3aed","#22d3ee"],a:"car"},
+ {img:"fc",t:"EA Sports FC 26",s:"4,3",r:"92 mil",g:"Futebol",p:"PC · Console · Mobile",d:"Monte seu time, jogue temporadas e dispute online com amigos.",c:["#052e16","#16a34a","#fef08a"],a:"ball"},
+ {img:"minecraft",t:"Minecraft",s:"4,8",r:"230 mil",g:"Construção / aventura",p:"PC · Console · Mobile",d:"Construa, explore e sobreviva em mundos infinitos de blocos.",c:["#14532d","#22c55e","#a16207"],a:"blocks"},
+ {img:"sims",t:"The Sims 4",s:"4,5",r:"84 mil",g:"Simulação de vida",p:"PC · Console",d:"Crie Sims, construa casas e conquiste seus sonhos.",c:["#164e63","#06b6d4","#a3e635"],a:"house"}
 ];
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
+const SVGNS="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs){const n=document.createElementNS(SVGNS,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);return n;}
+// Cena ilustrada própria por jogo: céu em degradê, astro, silhuetas e ícone do tema.
+const scenes={
+ sword:"M200 30 L214 150 L200 190 L186 150 Z M168 158 h64 v14 h-64 Z M194 172 h12 v44 h-12 Z",
+ city:"M40 300 V150 h44 v150 Z M96 300 V100 h52 v200 Z M160 300 V180 h40 v120 Z M212 300 V80 h56 v220 Z M280 300 V140 h48 v160 Z",
+ desert:"M0 260 Q120 210 220 250 T400 240 V300 H0 Z M300 240 l10-70 10 70 Z",
+ ring:"M200 60 a80 80 0 1 0 .01 0 M200 105 a35 35 0 1 0 .01 0",
+ axe:"M120 260 L260 60 l22 14 L150 280 Z M258 52 q70 10 66 78 q-44-34-84-30 Z",
+ castle:"M110 300 V140 h34 V96 h28 v44 h56 V96 h28 v44 h34 v160 Z M182 300 v-70 a18 18 0 0 1 36 0 v70 Z",
+ neon:"M30 300 V120 h38 v180 Z M84 300 V70 h44 v230 Z M300 300 V90 h46 v210 Z M150 300 l60-150 60 150 Z",
+ web:"M200 40 v90 M200 130 L90 60 M200 130 L310 60 M200 130 L70 180 M200 130 L330 180 M200 130 v110",
+ bat:"M60 150 Q130 80 185 140 Q200 118 215 140 Q270 80 340 150 Q285 160 250 205 Q225 175 200 200 Q175 175 150 205 Q115 160 60 150 Z",
+ ship:"M70 240 h260 l-38 52 H112 Z M196 240 V90 l86 96 Z M188 240 V120 l-64 72 Z",
+ hood:"M200 50 q74 34 70 118 l-70 92 -70-92 q-4-84 70-118 Z M200 108 q38 20 34 64 l-34 44 -34-44 q-4-44 34-64 Z",
+ jet:"M200 36 L238 190 L356 252 L344 286 L216 244 L216 300 L184 300 L184 244 L56 286 L44 252 L162 190 Z",
+ plane:"M200 50 L226 170 L340 216 L332 248 L222 218 L222 282 L252 300 H148 L178 282 L178 218 L68 248 L60 216 L174 170 Z",
+ car:"M52 236 q10-52 84-62 l34-44 q10-14 34-14 h44 q24 0 38 16 l30 40 q44 8 48 44 l4 34 H52 Z M116 262 a30 30 0 1 0 .01 0 M292 262 a30 30 0 1 0 .01 0",
+ ball:"M200 70 a86 86 0 1 0 .01 0 M200 118 l40 30 -15 48 h-50 l-15-48 Z",
+ blocks:"M70 300 V190 h86 v110 Z M156 300 V120 h86 v180 Z M242 300 V210 h86 v90 Z",
+ house:"M200 74 L340 196 H300 V300 H100 V196 H60 Z M176 300 v-76 h48 v76 Z"
+};
+let coverSeq=0;
+function coverArt(game){
+  const id="cg"+(++coverSeq);
+  const svg=svgEl("svg",{class:"cover-art",viewBox:"0 0 400 300",preserveAspectRatio:"xMidYMid slice","aria-hidden":"true",focusable:"false"});
+  const defs=svgEl("defs",{});
+  const grad=svgEl("linearGradient",{id,x1:"0",y1:"0",x2:"1",y2:"1"});
+  grad.append(svgEl("stop",{offset:"0%","stop-color":game.c[0]}),
+              svgEl("stop",{offset:"58%","stop-color":game.c[1]}),
+              svgEl("stop",{offset:"100%","stop-color":game.c[0]}));
+  defs.append(grad);svg.append(defs);
+  svg.append(svgEl("rect",{width:"400",height:"300",fill:"url(#"+id+")"}));
+  svg.append(svgEl("circle",{cx:"322",cy:"58",r:"34",fill:game.c[2],opacity:".9"}));
+  svg.append(svgEl("circle",{cx:"322",cy:"58",r:"58",fill:game.c[2],opacity:".22"}));
+  // montanhas / horizonte
+  svg.append(svgEl("path",{d:"M0 300 L90 196 L168 258 L248 176 L400 300 Z",fill:"rgba(2,8,31,.42)"}));
+  svg.append(svgEl("path",{d:scenes[game.a]||scenes.city,fill:"rgba(255,255,255,.92)",stroke:"rgba(2,8,31,.35)","stroke-width":"3","stroke-linejoin":"round"}));
+  // brilho fotográfico
+  svg.append(svgEl("rect",{width:"400",height:"300",fill:"rgba(255,255,255,.06)"}));
+  return svg;
+}
+function fillCover(node,game,badge){
+  if(typeof CAPAS!=="undefined"&&CAPAS[game.img]){
+    const im=el("img","cover-art");im.src=CAPAS[game.img];im.alt="Capa oficial de "+game.t;
+    im.loading="lazy";im.decoding="async";node.append(im);
+  }else node.append(coverArt(game));
+  if(badge)node.append(el("span","cover-badge","★ "+game.s));
+  node.append(el("span","cover-title",game.t));
+}
+function starsOf(score){return Math.max(1,Math.min(5,Math.round(parseFloat(score.replace(",",".")))));}
 const cards=document.getElementById("cards");
-games.forEach(([title,score,stars,desc,cover])=>{
+games.forEach(game=>{
   const card=el("article","card");
-  const a=el("button","cover cover-"+cover);a.type="button";a.setAttribute("aria-label",title+" — ver detalhes");
-  a.addEventListener("click",()=>openDetail(title,score,stars,desc,cover));
-  a.append(el("span","",title));
+  const a=el("button","cover");a.type="button";a.setAttribute("aria-label",game.t+" — ver detalhes");
+  a.addEventListener("click",()=>openDetail(game));
+  fillCover(a,game,true);
   const body=el("div","card-body");
-  body.append(el("h3","",title));
-  const rating=el("div","rating","★".repeat(stars)+"☆".repeat(5-stars));
-  rating.setAttribute("aria-label","Avaliação "+score+" de 5");
-  rating.append(el("span","score",score));
-  body.append(rating,el("p","",desc));
+  body.append(el("h3","",game.t));
+  const st=starsOf(game.s);
+  const rating=el("div","rating","★".repeat(st)+"☆".repeat(5-st));
+  rating.setAttribute("aria-label","Avaliação "+game.s+" de 5, "+game.r+" avaliações ilustrativas");
+  rating.append(el("span","score",game.s),el("span","reviews","("+game.r+" avaliações)"));
+  body.append(rating,el("p","game-meta",game.g+" · "+game.p),el("p","",game.d));
   card.append(a,body);cards.append(card);
 });
+// Carrossel de destaques (8 primeiros) + destaque do mês, com a mesma arte
+const carouselEl=document.getElementById("carousel");
+games.slice(0,8).forEach(game=>{
+  const a=el("a","cover");a.href="#catalogo";a.setAttribute("aria-label",game.t+" — avaliação "+game.s);
+  fillCover(a,game,true);carouselEl.append(a);
+});
+const highlight=document.getElementById("highlight-cover");
+if(highlight){highlight.textContent="";fillCover(highlight,games[0],true);
+  highlight.querySelector(".cover-title").textContent="The Witcher 3 — Wild Hunt";}
 // Tema
 const root=document.documentElement,toggle=document.getElementById("theme-toggle");
 function applyTheme(t){root.dataset.theme=t;toggle.setAttribute("aria-pressed",String(t==="dark"));}
@@ -44,7 +115,7 @@ navToggle.addEventListener("click",()=>{
 });
 menu.addEventListener("click",e=>{if(e.target.closest("a")){menu.classList.remove("open");navToggle.setAttribute("aria-expanded","false");}});
 // Carrossel
-const carousel=document.getElementById("carousel");
+const carousel=carouselEl;
 document.querySelectorAll("[data-carousel]").forEach(btn=>btn.addEventListener("click",()=>{
   carousel.scrollBy({left:(btn.dataset.carousel==="next"?1:-1)*carousel.clientWidth*.8,behavior:"smooth"});
 }));
@@ -90,14 +161,15 @@ function saveLocal(key,item){
 }
 // Detalhe do jogo
 const detail=document.getElementById("detail-dialog");
-function openDetail(title,score,stars,desc,cover){
-  document.getElementById("detail-cover").className="cover cover-"+cover;
-  document.getElementById("detail-cover-title").textContent=title;
-  document.getElementById("detail-title").textContent=title;
-  const r=document.getElementById("detail-rating");
-  r.textContent="★".repeat(stars)+"☆".repeat(5-stars)+" "+score;
-  r.setAttribute("aria-label","Avaliação "+score+" de 5");
-  document.getElementById("detail-desc").textContent=desc;
+function openDetail(game){
+  const cover=document.getElementById("detail-cover");
+  cover.className="cover";cover.textContent="";fillCover(cover,game,true);
+  document.getElementById("detail-title").textContent=game.t;
+  const st=starsOf(game.s),r=document.getElementById("detail-rating");
+  r.textContent="★".repeat(st)+"☆".repeat(5-st)+" "+game.s+" ("+game.r+" avaliações ilustrativas)";
+  r.setAttribute("aria-label","Avaliação "+game.s+" de 5");
+  document.getElementById("detail-meta").textContent=game.g+" · "+game.p;
+  document.getElementById("detail-desc").textContent=game.d;
   detail.showModal();
 }
 // Checkout simulado dos planos (loja fictícia, sem cobrança)
