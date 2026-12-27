@@ -1,5 +1,5 @@
 "use strict";
-// Catálogo UnityPlay v1.5.0 — capas oficiais em WebP local (js/capas.js; marcas/artes dos respectivos donos, uso ilustrativo em loja fictícia de estudo);
+// Catálogo UnityPlay v1.6.0 — capas oficiais em WebP local (js/capas.js; marcas/artes dos respectivos donos, uso ilustrativo em loja fictícia de estudo);
 // notas e contagens são avaliações ilustrativas da loja fictícia de estudo.
 const games=[
  {img:"witcher",t:"The Witcher 3",s:"4,9",r:"128 mil",g:"RPG de ação",p:"PC · Console · Nuvem",d:"Embarque na aventura épica de Geralt em um mundo aberto de monstros e escolhas.",c:["#0b3b39","#0f766e","#f59e0b"],a:"sword"},
@@ -78,7 +78,7 @@ function coverArt(game){
 }
 function fillCover(node,game,badge){
   if(typeof CAPAS!=="undefined"&&CAPAS[game.img]){
-    const im=el("img","cover-art");im.src=CAPAS[game.img];im.alt="Capa oficial de "+game.t;
+    const im=el("img","cover-art");im.src=CAPAS[game.img];im.alt="";
     im.loading="lazy";im.decoding="async";node.append(im);
   }else node.append(coverArt(game));
   if(badge)node.append(el("span","cover-badge","★ "+game.s));
@@ -98,7 +98,7 @@ function renderCards(list){
     body.append(el("h3","",game.t));
     const st=starsOf(game.s);
     const rating=el("div","rating","★".repeat(st)+"☆".repeat(5-st));
-    rating.setAttribute("aria-label","Avaliação "+game.s+" de 5, "+game.r+" avaliações ilustrativas");
+    rating.setAttribute("role","img");rating.setAttribute("aria-label","Avaliação "+game.s+" de 5, "+game.r+" avaliações ilustrativas");
     rating.append(el("span","score",game.s),el("span","reviews","("+game.r+" avaliações)"));
     body.append(rating,el("p","game-meta",game.g+" · "+game.p),el("p","",game.d));
     card.append(a,body);cards.append(card);
@@ -188,7 +188,12 @@ news.addEventListener("submit",e=>{
 
 // Armazenamento local validado (demonstração no aparelho)
 function loadLocal(key){
-  try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v.filter(x=>x&&typeof x==="object"):[];}
+  try{const raw=localStorage.getItem(key)||"[]";
+    if(raw.length>65536)return[];
+    const v=JSON.parse(raw);
+    if(!Array.isArray(v))return[];
+    return v.filter(x=>x&&typeof x==="object"&&!Array.isArray(x)&&
+      Object.values(x).every(val=>typeof val==="string"&&val.length<=1100)).slice(-20);}
   catch(e){return[];}
 }
 function saveLocal(key,item){
