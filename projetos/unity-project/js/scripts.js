@@ -1,5 +1,5 @@
 "use strict";
-// Catálogo UnityPlay v1.4.0 — capas oficiais em WebP local (js/capas.js; marcas/artes dos respectivos donos, uso ilustrativo em loja fictícia de estudo);
+// Catálogo UnityPlay v1.5.0 — capas oficiais em WebP local (js/capas.js; marcas/artes dos respectivos donos, uso ilustrativo em loja fictícia de estudo);
 // notas e contagens são avaliações ilustrativas da loja fictícia de estudo.
 const games=[
  {img:"witcher",t:"The Witcher 3",s:"4,9",r:"128 mil",g:"RPG de ação",p:"PC · Console · Nuvem",d:"Embarque na aventura épica de Geralt em um mundo aberto de monstros e escolhas.",c:["#0b3b39","#0f766e","#f59e0b"],a:"sword"},
@@ -19,7 +19,19 @@ const games=[
  {img:"nfs",t:"Need for Speed",s:"4,5",r:"49 mil",g:"Corrida urbana",p:"PC · Console",d:"Corra pelas ruas à noite e fuja da polícia com estilo.",c:["#111827","#7c3aed","#22d3ee"],a:"car"},
  {img:"fc",t:"EA Sports FC 26",s:"4,3",r:"92 mil",g:"Futebol",p:"PC · Console · Mobile",d:"Monte seu time, jogue temporadas e dispute online com amigos.",c:["#052e16","#16a34a","#fef08a"],a:"ball"},
  {img:"minecraft",t:"Minecraft",s:"4,8",r:"230 mil",g:"Construção / aventura",p:"PC · Console · Mobile",d:"Construa, explore e sobreviva em mundos infinitos de blocos.",c:["#14532d","#22c55e","#a16207"],a:"blocks"},
- {img:"sims",t:"The Sims 4",s:"4,5",r:"84 mil",g:"Simulação de vida",p:"PC · Console",d:"Crie Sims, construa casas e conquiste seus sonhos.",c:["#164e63","#06b6d4","#a3e635"],a:"house"}
+ {img:"sims",t:"The Sims 4",s:"4,5",r:"84 mil",g:"Simulação de vida",p:"PC · Console",d:"Crie Sims, construa casas e conquiste seus sonhos.",c:["#164e63","#06b6d4","#a3e635"],a:"house"},
+ {img:"bg3",t:"Baldur's Gate 3",s:"4,9",r:"156 mil",g:"RPG por turnos",p:"PC · Console",d:"Forme seu grupo e decida o destino de Faerûn em escolhas profundas.",c:["#1e1b4b","#7c3aed","#fbbf24"],a:"sword"},
+ {img:"stardew",t:"Stardew Valley",s:"4,9",r:"98 mil",g:"Simulação / fazenda",p:"PC · Console · Mobile",d:"Cultive, pesque, minere e construa sua vida no vale.",c:["#14532d","#65a30d","#fde047"],a:"house"},
+ {img:"hades",t:"Hades",s:"4,8",r:"76 mil",g:"Roguelike de ação",p:"PC · Console",d:"Escape do Submundo em combates rápidos e história premiada.",c:["#450a0a","#dc2626","#fb923c"],a:"sword"},
+ {img:"hollow",t:"Hollow Knight",s:"4,8",r:"69 mil",g:"Metroidvania",p:"PC · Console",d:"Explore Hallownest, um reino subterrâneo de insetos e mistérios.",c:["#020617","#0f766e","#e0f2fe"],a:"castle"},
+ {img:"terraria",t:"Terraria",s:"4,8",r:"112 mil",g:"Construção / aventura",p:"PC · Console · Mobile",d:"Cave, lute, construa e explore um mundo 2D cheio de chefes.",c:["#14532d","#16a34a","#38bdf8"],a:"blocks"},
+ {img:"portal2",t:"Portal 2",s:"4,9",r:"84 mil",g:"Quebra-cabeça",p:"PC · Console",d:"Resolva salas de teste com portais e humor afiado da GLaDOS.",c:["#111827","#f97316","#38bdf8"],a:"ring"},
+ {img:"doom",t:"DOOM Eternal",s:"4,7",r:"71 mil",g:"Tiro em primeira pessoa",p:"PC · Console · Nuvem",d:"Enfrente hordas demoníacas em ritmo frenético.",c:["#450a0a","#991b1b","#fb923c"],a:"jet"},
+ {img:"re4",t:"Resident Evil 4",s:"4,8",r:"93 mil",g:"Terror de sobrevivência",p:"PC · Console",d:"Resgate Ashley em uma vila tomada pelo horror.",c:["#111827","#374151","#dc2626"],a:"castle"},
+ {img:"sekiro",t:"Sekiro: Shadows Die Twice",s:"4,7",r:"64 mil",g:"Ação / samurai",p:"PC · Console",d:"Domine a katana e a postura em duelos precisos no Japão feudal.",c:["#1c1917","#78716c","#f97316"],a:"sword"},
+ {img:"persona5",t:"Persona 5 Royal",s:"4,9",r:"89 mil",g:"RPG japonês",p:"PC · Console",d:"Viva como estudante de dia e ladrão fantasma à noite em Tóquio.",c:["#450a0a","#dc2626","#111827"],a:"city"},
+ {img:"sf6",t:"Street Fighter 6",s:"4,6",r:"57 mil",g:"Luta",p:"PC · Console",d:"Lute nas ruas do mundo com o novo sistema Drive.",c:["#172554","#2563eb","#facc15"],a:"city"},
+ {img:"celeste",t:"Celeste",s:"4,8",r:"48 mil",g:"Plataforma",p:"PC · Console",d:"Escale a montanha Celeste em desafios precisos e emocionantes.",c:["#0c4a6e","#38bdf8","#fda4af"],a:"castle"}
 ];
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;}
 const SVGNS="http://www.w3.org/2000/svg";
@@ -74,20 +86,44 @@ function fillCover(node,game,badge){
 }
 function starsOf(score){return Math.max(1,Math.min(5,Math.round(parseFloat(score.replace(",",".")))));}
 const cards=document.getElementById("cards");
-games.forEach(game=>{
-  const card=el("article","card");
-  const a=el("button","cover");a.type="button";a.setAttribute("aria-label",game.t+" — ver detalhes");
-  a.addEventListener("click",()=>openDetail(game));
-  fillCover(a,game,true);
-  const body=el("div","card-body");
-  body.append(el("h3","",game.t));
-  const st=starsOf(game.s);
-  const rating=el("div","rating","★".repeat(st)+"☆".repeat(5-st));
-  rating.setAttribute("aria-label","Avaliação "+game.s+" de 5, "+game.r+" avaliações ilustrativas");
-  rating.append(el("span","score",game.s),el("span","reviews","("+game.r+" avaliações)"));
-  body.append(rating,el("p","game-meta",game.g+" · "+game.p),el("p","",game.d));
-  card.append(a,body);cards.append(card);
+function renderCards(list){
+  cards.textContent="";
+  if(!list.length){cards.append(el("p","empty-results","Nenhum jogo encontrado com esses filtros."));return;}
+  list.forEach(game=>{
+    const card=el("article","card");
+    const a=el("button","cover");a.type="button";a.setAttribute("aria-label",game.t+" — ver detalhes");
+    a.addEventListener("click",()=>openDetail(game));
+    fillCover(a,game,true);
+    const body=el("div","card-body");
+    body.append(el("h3","",game.t));
+    const st=starsOf(game.s);
+    const rating=el("div","rating","★".repeat(st)+"☆".repeat(5-st));
+    rating.setAttribute("aria-label","Avaliação "+game.s+" de 5, "+game.r+" avaliações ilustrativas");
+    rating.append(el("span","score",game.s),el("span","reviews","("+game.r+" avaliações)"));
+    body.append(rating,el("p","game-meta",game.g+" · "+game.p),el("p","",game.d));
+    card.append(a,body);cards.append(card);
+  });
+}
+const norm=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const fSearch=document.getElementById("filter-search"),fGenre=document.getElementById("filter-genre"),
+  fPlatform=document.getElementById("filter-platform"),fSort=document.getElementById("filter-sort"),
+  fClear=document.getElementById("filter-clear"),fCount=document.getElementById("filter-count");
+[...new Set(games.map(g=>g.g))].sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(g=>{
+  const o=el("option","",g);o.value=g;fGenre.append(o);
 });
+function applyFilters(){
+  const q=norm(fSearch.value.trim());
+  let list=games.filter(g=>(!q||norm(g.t).includes(q))&&
+    (!fGenre.value||g.g===fGenre.value)&&
+    (!fPlatform.value||g.p.split(" · ").includes(fPlatform.value)));
+  if(fSort.value==="rating")list=[...list].sort((a,b)=>parseFloat(b.s.replace(",","."))-parseFloat(a.s.replace(",","."))||a.t.localeCompare(b.t,"pt-BR"));
+  if(fSort.value==="name")list=[...list].sort((a,b)=>a.t.localeCompare(b.t,"pt-BR"));
+  renderCards(list);
+  fCount.textContent="Mostrando "+list.length+" de "+games.length+" jogos";
+}
+[fSearch,fGenre,fPlatform,fSort].forEach(n=>n.addEventListener("input",applyFilters));
+fClear.addEventListener("click",()=>{fSearch.value="";fGenre.value="";fPlatform.value="";fSort.value="";applyFilters();fSearch.focus();});
+applyFilters();
 // Carrossel de destaques (8 primeiros) + destaque do mês, com a mesma arte
 const carouselEl=document.getElementById("carousel");
 games.slice(0,8).forEach(game=>{

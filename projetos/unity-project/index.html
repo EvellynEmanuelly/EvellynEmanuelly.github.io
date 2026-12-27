@@ -39,7 +39,7 @@
     <h1>UNITYPLAY</h1>
     <p>Dê vida à sua paixão por jogos com a UnityPlay, o seu destino para uma experiência de jogo inigualável. Acesse nosso catálogo de jogos e escolha o plano que combina com você.</p>
     <a class="btn" href="#assinatura">Garanta já</a>
-    <div class="hero-stats" aria-label="Resumo da assinatura"><span>🎮 18 jogos no catálogo</span><span>☁️ Nuvem, PC e console</span><span>⭐ Lançamentos no primeiro dia</span></div>
+    <div class="hero-stats" aria-label="Resumo da assinatura"><span>🎮 30 jogos no catálogo</span><span>☁️ Nuvem, PC e console</span><span>⭐ Lançamentos no primeiro dia</span></div>
   </section>
 
   <section class="carousel-wrap" aria-label="Destaques do catálogo">
@@ -54,7 +54,15 @@
 
   <section id="catalogo" class="section">
     <h2>Principais jogos</h2>
-    <p class="subtitle">18 jogos com gênero, plataformas e avaliações ilustrativas da loja fictícia. Toque num card para ver os detalhes.</p>
+    <p class="subtitle">30 jogos com gênero, plataformas e avaliações ilustrativas da loja fictícia. Toque num card para ver os detalhes.</p>
+    <div class="filters" aria-label="Filtros do catálogo">
+      <div class="filter-field"><label for="filter-search">Buscar por nome</label><input id="filter-search" type="search" placeholder="Ex.: Witcher, Zelda…" autocomplete="off"></div>
+      <div class="filter-field"><label for="filter-genre">Gênero</label><select id="filter-genre"><option value="">Todos os gêneros</option></select></div>
+      <div class="filter-field"><label for="filter-platform">Plataforma</label><select id="filter-platform"><option value="">Todas</option><option>PC</option><option>Console</option><option>Nuvem</option><option>Mobile</option></select></div>
+      <div class="filter-field"><label for="filter-sort">Ordenar por</label><select id="filter-sort"><option value="">Destaques</option><option value="rating">Melhor avaliação</option><option value="name">Nome (A–Z)</option></select></div>
+      <button class="btn filter-clear" id="filter-clear" type="button">Limpar filtros</button>
+      <p class="filter-count" id="filter-count" role="status" aria-live="polite">Mostrando 30 de 30 jogos</p>
+    </div>
     <div class="cards" id="cards"></div>
   </section>
 
