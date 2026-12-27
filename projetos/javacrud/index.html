@@ -18,10 +18,6 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     background:var(--areia);color:var(--texto);min-height:100dvh;
   }
-  .faixa{
-    background:var(--vermelho);color:#fff;text-align:center;
-    font-weight:800;letter-spacing:.14em;font-size:14px;padding:9px 12px;
-  }
   header{
     background:linear-gradient(135deg,var(--cafe-escuro),var(--cafe) 55%,var(--laranja));
     color:#fff;padding:16px 18px 22px;border-radius:0 0 28px 28px;
@@ -34,10 +30,7 @@
   }
   header h1{margin:12px 0 4px;font-size:26px;line-height:1.15}
   header p{margin:0;opacity:.92;font-size:14px;line-height:1.45}
-  .selo{
-    margin-top:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
-    border-radius:16px;padding:10px 14px;font-size:13.5px;line-height:1.5;
-  }
+  .nota{margin-top:10px;font-size:12.5px;opacity:.85;line-height:1.5}
   main{padding:18px 0 40px}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
   .stat{
@@ -116,14 +109,12 @@
 </style>
 </head>
 <body>
-<div class="faixa">⚠️ SIMULADOR</div>
 <header>
   <div class="wrap">
     <div class="icone" aria-hidden="true">☕</div>
     <h1>JavaCrud — Gerenciamento de Alunos</h1>
     <p>CRUD completo de alunos: cadastrar, listar, buscar, editar e excluir.</p>
-    <div class="selo"><strong>SIMULADOR — o sistema real é Java + SQLite no repositório.</strong>
-    Aqui os dados ficam salvos só neste aparelho, para você testar o funcionamento sem instalar nada.</div>
+    <p class="nota">Simulador web — o sistema real é Java + SQLite no repositório; aqui os dados ficam salvos só neste aparelho.</p>
   </div>
 </header>
 
