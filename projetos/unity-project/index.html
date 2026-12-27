@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="UnityPlay — loja fictícia de assinatura de jogos, projeto de estudo em HTML, CSS, JavaScript e PHP.">
+<title>UnityPlay — Assinatura de jogos</title>
+<link rel="stylesheet" href="styles.css">
+<script src="js/scripts.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#inicio" aria-label="UnityPlay — início">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5c0 2.8-2.2 5-5 5-1.5 0-2.9-.7-3.8-1.8H10.8C9.9 17.3 8.5 18 7 18c-2.8 0-5-2.2-5-5a5 5 0 0 1 5-5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.5 11v4M5.5 13h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/></svg>
+    <span>UnityPlay</span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+    <span></span><span></span><span></span>
+  </button>
+  <nav id="menu" class="menu" aria-label="Navegação principal">
+    <a href="#sobre">Sobre</a>
+    <a href="#assinatura">Assinatura</a>
+    <a href="#catalogo">Catálogo</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro" aria-pressed="true">
+    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.5 4.5l1.4 1.4m12.2 12.2 1.4 1.4m0-15-1.4 1.4M5.9 18.1l-1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<main id="inicio">
+  <section class="hero" id="sobre">
+    <p class="eyebrow">Loja fictícia de estudo</p>
+    <h1>UNITYPLAY</h1>
+    <p>Dê vida à sua paixão por jogos com a UnityPlay, o seu destino para uma experiência de jogo inigualável. Acesse nosso catálogo de jogos e escolha o plano que combina com você.</p>
+    <a class="btn" href="#assinatura">Garanta já</a>
+  </section>
+
+  <section class="carousel-wrap" aria-label="Destaques do catálogo">
+    <button class="carousel-btn" type="button" data-carousel="prev" aria-label="Ver destaques anteriores">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="carousel" id="carousel" tabindex="0">
+      <a class="cover cover-1" href="#catalogo"><span>The Witcher 3</span></a>
+      <a class="cover cover-2" href="#catalogo"><span>GTA VI</span></a>
+      <a class="cover cover-3" href="#catalogo"><span>Battlefield 2042</span></a>
+      <a class="cover cover-4" href="#catalogo"><span>Assassin's Creed</span></a>
+      <a class="cover cover-5" href="#catalogo"><span>The Sims 4</span></a>
+      <a class="cover cover-6" href="#catalogo"><span>Spider-Man</span></a>
+      <a class="cover cover-7" href="#catalogo"><span>Need for Speed</span></a>
+      <a class="cover cover-8" href="#catalogo"><span>Batman: Arkham Knight</span></a>
+    </div>
+    <button class="carousel-btn" type="button" data-carousel="next" aria-label="Ver próximos destaques">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </section>
+
+  <section id="catalogo" class="section">
+    <h2>Principais jogos</h2>
+    <p class="subtitle">Catálogo da assinatura UnityPlay</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="perks" aria-label="Vantagens da assinatura">
+    <div class="perk"><span aria-hidden="true">🎮</span><p>Multijogador online incluído</p></div>
+    <div class="perk"><span aria-hidden="true">▶️</span><p>Jogos da EA Play incluídos</p></div>
+    <div class="perk"><span aria-hidden="true">☁️</span><p>Jogue em PCs, telefones, tablets, TVs e consoles a partir da nuvem</p></div>
+    <div class="perk"><span aria-hidden="true">⬇️</span><p>Baixe jogos de console e PC</p></div>
+    <div class="perk"><span aria-hidden="true">🎁</span><p>Descontos, promoções e vantagens para membros</p></div>
+    <div class="perk"><span aria-hidden="true">⭐</span><p>Novos jogos adicionados a todo momento, incluindo lançamentos do primeiro dia</p></div>
+  </section>
+
+  <section id="assinatura" class="section">
+    <h2>Planos de assinatura</h2>
+    <p class="subtitle">Valores fictícios, apenas para estudo — nenhuma cobrança real.</p>
+    <div class="plans">
+      <article class="plan">
+        <h3>Mobile</h3><p class="price">R$ 19,99<span>/mês</span></p>
+        <ul><li>Centenas de jogos de alta qualidade no mobile</li><li>Novos jogos no primeiro dia</li><li>Ofertas e descontos para membros</li><li>Assinatura da UnityPlay</li></ul>
+        <button class="btn" type="button" data-plan="Mobile">Assine agora</button>
+        <p class="terms">A assinatura continua automaticamente. Veja os termos.</p>
+      </article>
+      <article class="plan">
+        <h3>Desktop</h3><p class="price">R$ 39,99<span>/mês</span></p>
+        <ul><li>Centenas de jogos de alta qualidade no console e no PC</li><li>Novos jogos no primeiro dia</li><li>Descontos, promoções e vantagens para membros</li></ul>
+        <button class="btn" type="button" data-plan="Desktop">Assine agora</button>
+        <p class="terms">A assinatura continua automaticamente. Veja os termos.</p>
+      </article>
+      <article class="plan">
+        <h3>Ultimate</h3><p class="price">R$ 49,99<span>/mês</span></p>
+        <ul><li>Centenas de jogos de alta qualidade no console, no PC e na nuvem</li><li>Novos jogos no primeiro dia</li><li>Descontos, promoções e vantagens para membros</li></ul>
+        <button class="btn" type="button" data-plan="Ultimate">Assine agora</button>
+        <p class="terms">A assinatura continua automaticamente. Veja os termos.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section highlight">
+    <h2>The Witcher 3</h2>
+    <p class="subtitle">Lançamento do mês</p>
+    <a class="cover cover-1 wide" href="#catalogo"><span>The Witcher 3 — Wild Hunt</span></a>
+  </section>
+
+  <section id="contato" class="section contact">
+    <div class="form-box">
+      <h2>Fale conosco</h2>
+      <form id="contact-form" action="process.php" method="post" novalidate>
+        <label for="name">Nome</label>
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required>
+        <label for="comment">Comentário</label>
+        <textarea id="comment" name="comment" rows="5" maxlength="1000" required></textarea>
+        <div class="honeypot" aria-hidden="true">
+          <label for="website">Não preencha este campo</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <input type="hidden" name="csrf_token" id="csrf-token" value="">
+        <button class="btn" type="submit">Enviar</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        <p class="terms">Sem servidor PHP (como no portfólio), a mensagem é validada e salva só neste aparelho; o processamento real em PHP está no repositório.</p>
+      </form>
+    </div>
+    <div class="map">
+      <iframe title="Mapa do Centro Universitário UniFavip — Wyden, Caruaru" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3948.0852568335395!2d-35.95633702416183!3d-8.294314283426507!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7a98bf62354909f%3A0xb4a23fa4f168e00e!2sCentro%20Universit%C3%A1rio%20UniFavip%20-%20Wyden%20-%20Entrada%20Lateral!5e0!3m2!1spt-BR!2sbr" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <nav aria-label="UnityPlay"><h3>UnityPlay</h3><a href="#sobre">Quem somos</a><a href="#assinatura">Nossos serviços</a><a href="#contato">Política de privacidade</a><a href="#contato">Programa de afiliados</a></nav>
+    <nav aria-label="Ajuda"><h3>Obter ajuda</h3><a href="#contato">FAQ</a><a href="#contato">Entregas</a><a href="#contato">Devoluções</a><a href="#contato">Status de pedido</a><a href="#assinatura">Opções de pagamento</a></nav>
+    <nav aria-label="Loja online"><h3>Loja online</h3><a href="#assinatura">Assinatura</a><a href="#catalogo">Jogos</a><a href="#contato">Endereço</a></nav>
+    <div>
+      <h3>Assine já</h3>
+      <form id="newsletter-form" novalidate>
+        <label for="newsletter-email">Digite o seu e-mail</label>
+        <div class="newsletter-row">
+          <input id="newsletter-email" type="email" maxlength="120" required>
+          <button class="btn" type="submit">Inscrever</button>
+        </div>
+        <p class="form-status" id="newsletter-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+  <p class="copyright">UnityPlay — projeto de estudo. Loja fictícia, sem cobrança real.</p>
+</footer>
+
+<dialog id="detail-dialog" class="dialog" aria-labelledby="detail-title">
+  <button class="dialog-close" type="button" data-close aria-label="Fechar detalhes">×</button>
+  <div class="cover" id="detail-cover"><span id="detail-cover-title"></span></div>
+  <h2 id="detail-title"></h2>
+  <p class="rating" id="detail-rating"></p>
+  <p id="detail-desc"></p>
+  <p class="terms">Incluído nos planos de assinatura UnityPlay (loja fictícia de estudo).</p>
+  <a class="btn" href="#assinatura" data-close-link>Ver planos</a>
+</dialog>
+
+<dialog id="checkout-dialog" class="dialog" aria-labelledby="checkout-title">
+  <button class="dialog-close" type="button" data-close aria-label="Fechar checkout">×</button>
+  <h2 id="checkout-title">Checkout simulado</h2>
+  <p class="subtitle" id="checkout-plan"></p>
+  <form id="checkout-form" novalidate>
+    <label for="checkout-name">Nome</label>
+    <input id="checkout-name" type="text" autocomplete="name" maxlength="80" required>
+    <label for="checkout-email">E-mail</label>
+    <input id="checkout-email" type="email" autocomplete="email" maxlength="120" required>
+    <label for="checkout-method">Forma de pagamento (fictícia)</label>
+    <select id="checkout-method" required>
+      <option value="">Escolha…</option>
+      <option value="Pix fictício">Pix fictício</option>
+      <option value="Cartão fictício">Cartão fictício</option>
+      <option value="Boleto fictício">Boleto fictício</option>
+    </select>
+    <p class="terms">Loja fictícia de estudo: nenhuma cobrança real, nenhum dado de pagamento é pedido ou enviado — a assinatura simulada fica salva só neste aparelho.</p>
+    <button class="btn" type="submit">Confirmar assinatura simulada</button>
+    <p class="form-status" id="checkout-status" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+</body>
+</html>
